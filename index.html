@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>(function(){var w=Math.min(screen.width,screen.height);if(w&&w<390)document.querySelector('meta[name=viewport]').setAttribute("content","width=390,viewport-fit=cover")})()</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="One More">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>(function(){var K="om_size";function big(){try{return localStorage.getItem(K)==="big"}catch(e){return false}}function a(){var b=big(),s=Math.min(screen.width,screen.height)||390,w=s<390?390:s,m=document.querySelector("meta[name=viewport]");m.setAttribute("content",(!b&&s>=390)?"width=device-width,initial-scale=1,viewport-fit=cover":"width="+(b?Math.round(w/1.1):w)+",viewport-fit=cover")}window.__isBig=big;a();document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-size]");if(!t)return;try{localStorage.setItem(K,t.getAttribute("data-size")==="big"?"big":"n")}catch(_){}a();document.querySelectorAll("[data-size]").forEach(function(x){x.setAttribute("aria-pressed",String(x===t))})})})()</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="One More">
 <meta name="theme-color" content="#ffe14d">
 <title>One More</title>
-<link rel="manifest" href="manifest.webmanifest?v=8">
+<link rel="manifest" href="manifest.webmanifest?v=9">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,8 +40,8 @@ h1,h2,h3,.ab{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;ma
 .bar.inround{gap:6px}
 #scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 16px 22px;overscroll-behavior:contain;scrollbar-width:none}
 #scroll::-webkit-scrollbar{display:none}
-.tabbar{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);background:#fcfaf3;padding:6px 6px calc(11px + env(safe-area-inset-bottom));position:relative;z-index:5;box-shadow:0 60px 0 var(--card)}
-@media(max-width:619px),(max-height:699px){html,body{background:#fcfaf3}body{background:linear-gradient(var(--screen) 50%,#fcfaf3 50%)}.phone{height:100%;min-height:100dvh}}
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);background:var(--card);padding:6px 6px calc(11px + env(safe-area-inset-bottom));position:relative;z-index:5;box-shadow:0 60px 0 var(--card)}
+@media(max-width:619px),(max-height:699px){html,body{background:var(--card)}body{background:linear-gradient(var(--screen) 50%,var(--card) 50%)}.phone{height:100%;min-height:100dvh}}
 .tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;min-height:50px;font:700 12px 'Space Grotesk',sans-serif;color:var(--mut)}
 .tabbar svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-current=true]{color:var(--ink)}
@@ -96,9 +96,9 @@ input[type=text]{font:600 16px 'Space Grotesk',sans-serif;min-height:50px;paddin
 .mode small{font-weight:600;font-size:13px;color:var(--mut)}
 .mode[aria-pressed=true]{background:var(--a1);color:var(--a1t);box-shadow:4px 4px 0 var(--ink)}
 .mode[aria-pressed=true] small{color:inherit;opacity:.9}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--card)}
-.seg button{border:0;border-left:3px solid var(--ink);background:none;min-height:44px;font:700 14px 'Space Grotesk',sans-serif;padding:0 6px}
-.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--ink)}
+.seg button{border:0;border-left:3px solid var(--ink);background:var(--card);min-height:44px;font:700 14px 'Space Grotesk',sans-serif;padding:0 6px}
+.seg button:disabled{opacity:1;color:#11111166;cursor:not-allowed}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--screen)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -195,7 +195,7 @@ input[type=range]{width:100%;margin-top:16px;height:44px;accent-color:var(--a1)}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--ink);transition:transform .15s}
 .sw[aria-pressed=true]{background:var(--a1)}.sw[aria-pressed=true]::after{transform:translateX(24px);background:#fff;border:2px solid var(--ink)}
 .seg.sm{width:150px;flex:none}
-@supports(-webkit-touch-callout:none){@media(max-width:619px),(max-height:699px){html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;padding:0;margin:0;background:#fcfaf3}.phone{position:fixed;inset:0;width:auto;height:auto;min-height:0;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}.bar{padding-top:calc(14px + env(safe-area-inset-top))}.tabbar{padding-bottom:max(4px,min(20px,calc(6px + env(safe-area-inset-bottom))));box-shadow:none}}}}</style>
+@supports(-webkit-touch-callout:none){@media(max-width:619px),(max-height:699px){html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;padding:0;margin:0;background:var(--card)}.phone{position:fixed;inset:0;width:auto;height:auto;min-height:0;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none}.bar{padding-top:calc(14px + env(safe-area-inset-top))}.tabbar{padding-bottom:max(4px,min(20px,calc(6px + env(safe-area-inset-bottom))));box-shadow:none}}}}</style>
 <script>
 {
 /* ===== One More · content (EN / PT-PT) ===== */
@@ -599,7 +599,7 @@ function endView(){const e=S.ended,bu=e.mode==='bu';const st=e.standings;
  <div class="sticky"><button class="btn a1 w" data-a="home">${L('Back to start','Voltar ao início')}</button></div>`}
 
 function settingsView(){return `<h2 class="h2">${L('Settings','Definições')}</h2><div class="st">
- <div class="opt2"><div><b>${L('Language','Idioma')}</b><small>${L('Screens and all prompts','Ecrãs e todas as perguntas')}</small></div><div class="seg sm"><button data-a="lang" data-v="en" aria-pressed="${S.lang==='en'}">EN</button><button data-a="lang" data-v="pt" aria-pressed="${S.lang==='pt'}">PT</button></div></div>
+ <div class="opt2"><div><b>${L('Language','Idioma')}</b><small>${L('Screens and all prompts','Ecrãs e todas as perguntas')}</small></div><div class="seg sm"><button data-a="lang" data-v="en" aria-pressed="${S.lang==='en'}">EN</button><button data-a="lang" data-v="pt" aria-pressed="${S.lang==='pt'}">PT</button></div></div>  <div class="opt2"><div><b>${L('Display size','Tamanho')}</b><small>${L('Everything 10% bigger','Tudo 10% maior')}</small></div><div class="seg sm" style="width:176px"><button data-size="n" aria-pressed="${!window.__isBig()}">${L('Normal','Normal')}</button><button data-size="big" aria-pressed="${window.__isBig()}">${L('Bigger','Maior')}</button></div></div>
  <div class="opt2"><div><b>${L('Spicy mode','Modo picante')}</b><small>${L('Edgier questions, choices and dares + 2 extra topics. 18+.','Perguntas, escolhas e desafios mais ousados + 2 temas extra. 18+.')}</small></div><button class="sw" data-a="spicy" aria-pressed="${S.spicy}" aria-label="${L('Spicy mode','Modo picante')}"></button></div>
  <div class="opt2"><div><b>${L('Sips per drink','Goles por bebida')}</b><small>${L('How hard a loss hits','Quanto custa perder')}</small></div><div class="seg sm">${[1,2,3].map(k=>`<button data-a="sips" data-v="${k}" aria-pressed="${S.sips===k}">${k}</button>`).join('')}</div></div>
  <div class="opt2"><div><b>${L('Dare instead','Desafio em vez de beber')}</b><small>${L('Offer a dare to anyone not drinking','Oferece um desafio a quem não quer beber')}</small></div><button class="sw" data-a="dares" aria-pressed="${S.dares}" aria-label="${L('Dare instead','Desafio em vez de beber')}"></button></div>
@@ -710,6 +710,6 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=r2").catch(()=>{}));</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js?v=r3").catch(()=>{}));</script>
 </body>
 </html>
