@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe14d">
+<title>One More</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:'Archivo Black';font-weight:400;font-display:swap;src:url(fonts/archivo-black.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-weight:500;font-display:swap;src:url(fonts/space-grotesk-500.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-weight:600;font-display:swap;src:url(fonts/space-grotesk-600.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-weight:700;font-display:swap;src:url(fonts/space-grotesk-700.woff2) format('woff2')}
+:root{--paper:#fff3c4;--screen:#ffe14d;--a1:#5b3df5;--a1t:#fff;--a2:#ff7a59;--a3:#7ee0c3;--a4:#c9bcff;--ink:#111;--card:#fff;--mut:#4a4538}
+:root.spicy{--paper:#ffe3ea;--screen:#ffc4d3;--a1:#d6124a;--a1t:#fff;--a2:#ff8fab;--a3:#ffd166;--a4:#f4a3c0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Space Grotesk',system-ui,sans-serif;overflow:hidden;transition:background .3s}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--a1);outline-offset:3px}
+h1,h2,h3,.ab{font-family:'Archivo Black',system-ui,sans-serif;font-weight:400;margin:0;letter-spacing:-.01em;line-height:1.08}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{position:relative;height:100dvh;max-width:440px;margin:0 auto;background:var(--screen);display:flex;flex-direction:column;overflow:hidden;transition:background .3s}
+@media(min-width:620px) and (min-height:700px){body{display:grid;place-items:center;padding:24px}.phone{width:420px;height:min(880px,calc(100dvh - 48px));border:3px solid var(--ink);border-radius:38px;box-shadow:10px 10px 0 var(--ink)}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
+.logo{font:400 22px 'Archivo Black',sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo i{width:30px;height:30px;border-radius:9px;border:2.5px solid var(--ink);background:var(--a2);display:grid;place-content:center;font:400 15px 'Archivo Black',sans-serif;font-style:normal;box-shadow:2px 2px 0 var(--ink);transform:rotate(-6deg)}
+.right{display:flex;gap:6px;align-items:center}
+.ib{min-width:42px;height:42px;border-radius:12px;border:2.5px solid var(--ink);background:var(--card);display:grid;place-content:center;box-shadow:3px 3px 0 var(--ink);padding:0}
+.ib svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ib[aria-pressed=true]{background:var(--ink);color:var(--screen)}
+.pillb{height:36px;padding:0 12px;border-radius:10px;border:2.5px solid var(--ink);background:var(--card);font:700 13px 'Space Grotesk',sans-serif;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.pillb.dark{background:var(--ink);color:var(--screen)}
+.bar .pillb[hidden]{display:none}
+.bar.inround .logo span{display:none}
+.bar.inround{gap:6px}
+#scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 16px 22px;overscroll-behavior:contain}
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;min-height:50px;font:700 12px 'Space Grotesk',sans-serif;color:var(--mut)}
+.tabbar svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current=true]{color:var(--ink)}
+.tabbar button[aria-current=true] svg{stroke:var(--a1)}
+.modal{position:absolute;inset:0;background:#1119;display:grid;place-items:center;padding:22px;z-index:20}
+.modal .st{width:100%;text-align:center}
+</style>
+<div class="phone" id="phone">
+ <div class="bar">
+  <div class="logo"><i>1</i><span>ONE MORE</span></div>
+  <div class="right">
+   <button class="pillb" id="quit" hidden>‹ <span></span></button>
+   <span class="pillb dark" id="rpill" hidden></span>
+   <button class="ib" id="cog" aria-label="Settings" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+ </div>
+ <div id="scroll"><main id="app"></main></div>
+ <nav class="tabbar" id="tabs">
+  <button data-tab="play" aria-current="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Play</span></button>
+  <button data-tab="nights"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg><span>Nights</span></button>
+  <button data-tab="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg><span>How to</span></button>
+ </nav>
+ <div id="modal"></div>
+</div>
+
+<style>
+.h2 .btn{text-transform:none}
+.h2{font:400 20px 'Archivo Black',sans-serif;margin:28px 2px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lab{font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin:14px 4px 0;font-weight:600;line-height:1.45}
+.sumline{margin-top:-2px}
+.st{background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:5px 5px 0 var(--ink);padding:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 20px;border-radius:16px;border:3px solid var(--ink);background:var(--card);font:400 17px 'Archivo Black',sans-serif;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;text-transform:uppercase;letter-spacing:.01em}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.a1{background:var(--a1);color:var(--a1t)}.btn.a2{background:var(--a2)}.btn.a3{background:var(--a3)}.btn.dark{background:var(--ink);color:var(--screen)}
+.btn.w{width:100%}.btn.sm{min-height:44px;font-size:14px;padding:0 14px;box-shadow:3px 3px 0 var(--ink)}
+.sticky{position:sticky;bottom:-22px;margin:22px -16px -22px;padding:12px 16px 16px;background:var(--screen);z-index:3;transition:background .3s}
+.sticky::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:linear-gradient(transparent,var(--screen));pointer-events:none}
+.sum{text-align:center;font-weight:700;font-size:13px;margin-bottom:8px}
+input[type=text]{font:600 16px 'Space Grotesk',sans-serif;min-height:50px;padding:0 14px;border-radius:14px;border:3px solid var(--ink);background:var(--card);color:var(--ink);flex:1;width:100%}
+#addForm{flex-wrap:nowrap}#addForm .btn{flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:99px;border:2.5px solid var(--ink);font-weight:700;font-size:15px;max-width:100%}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{border:0;background:#fff8;width:26px;height:26px;border-radius:50%;font-weight:800;flex:none}
+.chip.nb{padding-right:12px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mode{border:3px solid var(--ink);border-radius:18px;background:var(--card);text-align:left;padding:12px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.mode b{font:400 18px/1.05 'Archivo Black',sans-serif}
+.mode small{font-weight:600;font-size:13px;color:var(--mut)}
+.mode[aria-pressed=true]{background:var(--a1);color:var(--a1t);box-shadow:4px 4px 0 var(--ink)}
+.mode[aria-pressed=true] small{color:inherit;opacity:.9}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-left:3px solid var(--ink);background:none;min-height:44px;font:700 14px 'Space Grotesk',sans-serif;padding:0 6px}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--screen)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{position:relative;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);text-align:left;padding:10px 12px;min-height:58px;font-weight:700;font-size:14px;line-height:1.2;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.tile small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.tile[aria-pressed=true]{box-shadow:3px 3px 0 var(--ink);background:var(--a3)}
+.tile[aria-pressed=false]{border-style:dashed;color:var(--mut)}
+.tile .tk{position:absolute;top:6px;right:7px;width:20px;height:20px;border-radius:50%;background:var(--ink);display:grid;place-content:center}.tile .tk svg{width:13px;height:13px;stroke:var(--screen);fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.team{border:2.5px solid var(--ink);border-radius:14px;padding:10px;background:var(--card)}
+.team b{display:block;font:400 14px 'Archivo Black',sans-serif;margin-bottom:6px}
+.team button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 2px;font-weight:700;border-top:1.5px solid #0002}
+.team button:first-of-type{border-top:0}
+.cont{margin-top:8px}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--screen);border-radius:18px;padding:12px 14px;margin-top:6px}
+.banner .lab{color:inherit;opacity:.75}
+.banner .btn{min-height:40px;font-size:13px;box-shadow:none;border-color:var(--screen);background:transparent;color:var(--screen)}
+.stepper{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px}
+.stepper .ib{width:44px}
+.stepper b{font:400 22px 'Archivo Black',sans-serif;min-width:70px;text-align:center}
+</style>
+
+<style>
+.gtag{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:10px;border:2.5px solid var(--ink);background:var(--card);font:700 12px 'Space Grotesk',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.ghead h2{font-size:26px}
+.howline{font-weight:600;font-size:14px;margin:8px 2px 0}
+.card{margin:20px 4px 0;background:var(--card);border:3px solid var(--ink);border-radius:22px;box-shadow:7px 7px 0 var(--ink);padding:22px 18px;transform:rotate(-1.5deg)}
+.card .lab{color:var(--ink)}
+.card .big{font:400 clamp(24px,7.4vw,30px)/1.12 'Archivo Black',sans-serif;margin-top:10px;overflow-wrap:anywhere}
+.card.a1{background:var(--a1);color:var(--a1t)}.card.a1 .lab{color:inherit}
+.card.a2{background:var(--a2)}.card.a4{background:var(--a4)}.card.a3{background:var(--a3)}
+.vs{display:grid;gap:14px;margin-top:20px;position:relative}
+.vs .opt{border:3px solid var(--ink);border-radius:18px;padding:16px;font:400 20px/1.15 'Archivo Black',sans-serif;box-shadow:4px 4px 0 var(--ink)}
+.vs .opt:first-child{background:var(--a4)}.vs .opt:last-child{background:var(--a3)}
+.vs .or{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);background:var(--ink);color:var(--screen);font:400 14px 'Archivo Black',sans-serif;padding:5px 10px;border-radius:8px}
+.qs{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.qs li{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;font-weight:700;display:flex;gap:10px}
+.qs li b{font:400 16px 'Archivo Black',sans-serif;flex:none}
+.picker{margin-top:24px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.pbtn{border:2.5px solid var(--ink);border-radius:14px;background:var(--card);min-height:48px;padding:6px 10px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;text-align:left}
+.pbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbtn i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.pbtn[aria-pressed=true]{background:var(--ink);color:var(--screen);box-shadow:3px 3px 0 var(--a2)}
+.pbtn.wide{grid-column:1/-1;justify-content:center}
+.res{margin-top:20px;border:3px solid var(--ink);border-radius:20px;background:var(--ink);color:var(--screen);padding:16px}
+.res p{margin:4px 0;font-weight:700}
+.res .dare{margin-top:10px;padding-top:10px;border-top:2px dashed #fff5;font-weight:600;color:#fff}
+.stand{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stand span{border:2px solid var(--ink);border-radius:10px;padding:3px 9px;font-weight:700;font-size:13px;background:var(--card)}
+.stand span b{font-family:'Archivo Black',sans-serif;font-weight:400}
+.bomb{display:grid;place-items:center;margin:18px auto 0;width:220px;height:220px;border-radius:50%;background:var(--ink);color:var(--screen);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--a2);font:400 26px 'Archivo Black',sans-serif;text-align:center;padding:20px}
+.bomb.tick{animation:pulse .7s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.bomb.boom{background:var(--a2);color:var(--ink);font-size:52px;box-shadow:6px 6px 0 var(--ink)}
+.dial{position:relative;height:84px;border:3px solid var(--ink);border-radius:16px;background:var(--card);overflow:hidden;margin-top:16px;box-shadow:4px 4px 0 var(--ink)}
+.dial .band{position:absolute;top:0;bottom:0;transform:translateX(-50%)}
+.dial .needle{position:absolute;top:-2px;bottom:-2px;width:6px;background:var(--ink);transform:translateX(-50%);border-radius:3px}
+.dial .needle::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;background:var(--a1);border:3px solid var(--ink);transform:translate(-50%,-50%)}
+.ends{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:400 15px 'Archivo Black',sans-serif}
+.ends span:last-child{text-align:right}
+input[type=range]{width:100%;margin-top:16px;height:44px;accent-color:var(--a1)}
+.timer{font:400 64px/1 'Archivo Black',sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin-top:6px}
+.flipc{margin:18px auto 0;width:100%;max-width:320px;aspect-ratio:4/5;border:3px solid var(--ink);border-radius:24px;box-shadow:7px 7px 0 var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:20px;text-align:center;background:var(--a1);color:var(--a1t)}
+.flipc.on{background:var(--card);color:var(--ink)}
+.flipc.imp{background:var(--a2);color:var(--ink)}
+.flipc .q{width:90px;height:90px;border-radius:22px;background:var(--a2);color:var(--ink);border:3px solid var(--ink);display:grid;place-content:center;font:400 54px 'Archivo Black',sans-serif;box-shadow:4px 4px 0 var(--ink);transform:rotate(-6deg)}
+.flipc .big{font:400 clamp(28px,9vw,40px)/1.05 'Archivo Black',sans-serif;overflow-wrap:anywhere}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.score div{border:3px solid var(--ink);border-radius:16px;background:var(--card);padding:12px;text-align:center}
+.score b{display:block;font:400 34px 'Archivo Black',sans-serif}
+.podium{display:grid;gap:8px;margin-top:12px}
+.prow{display:flex;align-items:center;gap:10px;border:2.5px solid var(--ink);border-radius:14px;background:var(--card);padding:10px 12px}
+.prow:first-child{background:var(--a3);box-shadow:4px 4px 0 var(--ink)}
+.prow .rk{font:400 20px 'Archivo Black',sans-serif;width:26px}
+.prow .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .v{font:400 20px 'Archivo Black',sans-serif}
+.night{margin-bottom:12px}
+.night .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.night .t{font:400 16px 'Archivo Black',sans-serif}
+.trash{width:40px;height:40px;border-radius:12px;border:2.5px solid var(--ink);background:var(--a2);display:grid;place-content:center;flex:none}
+.trash svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.link{border:0;background:none;font:700 14px 'Space Grotesk',sans-serif;text-decoration:underline;padding:0 2px;min-height:40px}
+.empty{border:3px dashed var(--ink);border-radius:20px;padding:30px 18px;text-align:center;font-weight:700;background:#fff6}
+.game{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start}
+.game .gi{grid-row:span 2;width:40px;height:40px;border-radius:12px;border:2.5px solid var(--ink);display:grid;place-content:center;font:400 18px 'Archivo Black',sans-serif;box-shadow:2px 2px 0 var(--ink)}
+.game b{font:400 16px 'Archivo Black',sans-serif}
+.game span{font-size:14px;font-weight:600}
+.opt2{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:2px solid #0001}
+.opt2:first-child{border-top:0;padding-top:0}
+.opt2 b{font-weight:700}.opt2 small{display:block;color:var(--mut);font-weight:600;font-size:13px}
+.sw{position:relative;width:56px;height:32px;border-radius:99px;border:2.5px solid var(--ink);background:var(--card);flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.sw[aria-pressed=true]{background:var(--a1)}.sw[aria-pressed=true]::after{transform:translateX(24px);background:#fff;border:2px solid var(--ink)}
+.seg.sm{width:150px;flex:none}
+</style>
+<script>
+{
+/* ===== One More · content (EN / PT-PT) ===== */
+const TOPICS=[
+ {id:'general',n:['General','Geral']},
+ {id:'food',n:['Food & Drink','Comida e Bebida']},
+ {id:'movies',n:['Movies & TV','Filmes e Séries']},
+ {id:'music',n:['Music','Música']},
+ {id:'sports',n:['Sports','Desporto']},
+ {id:'travel',n:['Travel','Viagens']},
+ {id:'business',n:['Business','Negócios']},
+ {id:'love',n:['Dating & Exes','Encontros e Ex'],spicy:1},
+ {id:'night',n:['Night Out','Noitada'],spicy:1}
+];
+
+/* Words for Impostor and No Saying It: [en, pt] */
+const WORDS={
+general:[['Umbrella','Guarda-chuva'],['Mirror','Espelho'],['Birthday','Aniversário'],['Wedding','Casamento'],['Hospital','Hospital'],['Library','Biblioteca'],['Dentist','Dentista'],['Elevator','Elevador'],['Candle','Vela'],['Backpack','Mochila'],['Snowman','Boneco de neve'],['Pirate','Pirata'],['Volcano','Vulcão'],['Rainbow','Arco-íris'],['Alarm clock','Despertador'],['Spider','Aranha']],
+food:[['Pizza','Pizza'],['Sushi','Sushi'],['Pancakes','Panquecas'],['Popcorn','Pipocas'],['Ice cream','Gelado'],['Barbecue','Churrasco'],['Avocado','Abacate'],['Croissant','Croissant'],['Chocolate','Chocolate'],['Spaghetti','Esparguete'],['Omelette','Omelete'],['Sangria','Sangria'],['Espresso','Bica'],['Burger','Hambúrguer'],['Pastel de nata','Pastel de nata'],['Garlic','Alho']],
+movies:[['Titanic','Titanic'],['Harry Potter','Harry Potter'],['Star Wars','Star Wars'],['Friends','Friends'],['The Lion King','O Rei Leão'],['Jurassic Park','Parque Jurássico'],['Shrek','Shrek'],['Frozen','Frozen'],['The Simpsons','Os Simpsons'],['James Bond','James Bond'],['Spider-Man','Homem-Aranha'],['Breaking Bad','Breaking Bad'],['Game of Thrones','A Guerra dos Tronos'],['Toy Story','Toy Story'],['Netflix','Netflix'],['Popcorn bucket','Balde de pipocas']],
+music:[['Guitar','Guitarra'],['Drums','Bateria'],['Karaoke','Karaoke'],['Festival','Festival'],['DJ','DJ'],['Microphone','Microfone'],['Vinyl','Vinil'],['Choir','Coro'],['Headphones','Auscultadores'],['Fado','Fado'],['Rock and roll','Rock and roll'],['Concert','Concerto'],['Piano','Piano'],['Boy band','Boy band'],['Eurovision','Eurovisão'],['Playlist','Playlist']],
+sports:[['Football','Futebol'],['Tennis','Ténis'],['Surfing','Surf'],['Boxing','Boxe'],['Golf','Golfe'],['Skiing','Esqui'],['Marathon','Maratona'],['Formula 1','Fórmula 1'],['Basketball','Basquetebol'],['Yoga','Ioga'],['Cycling','Ciclismo'],['Padel','Padel'],['Swimming','Natação'],['Referee','Árbitro'],['Penalty','Penálti'],['Gym','Ginásio']],
+travel:[['Airport','Aeroporto'],['Passport','Passaporte'],['Beach','Praia'],['Paris','Paris'],['New York','Nova Iorque'],['Cruise','Cruzeiro'],['Hotel','Hotel'],['Camping','Campismo'],['Suitcase','Mala'],['Tokyo','Tóquio'],['Safari','Safari'],['Road trip','Viagem de carro'],['Ski resort','Estância de esqui'],['Jet lag','Jet lag'],['Souvenir','Recordação'],['Hostel','Hostel']],
+business:[['CEO','CEO'],['Startup','Startup'],['Meeting','Reunião'],['Salary','Salário'],['Invoice','Fatura'],['PowerPoint','PowerPoint'],['Excel','Excel'],['Bank','Banco'],['Investor','Investidor'],['Deadline','Prazo'],['Coffee break','Pausa para café'],['Promotion','Promoção'],['Open space','Open space'],['Stock market','Bolsa de valores'],['LinkedIn','LinkedIn'],['Team building','Team building']],
+love:[['First date','Primeiro encontro'],['Ex','Ex'],['Tinder','Tinder'],['Honeymoon','Lua de mel'],['Love letter','Carta de amor'],['Crush','Paixoneta'],['Wedding ring','Aliança'],["Valentine's Day",'Dia dos Namorados'],['Blind date','Encontro às cegas'],['Hickey','Chupão'],['Speed dating','Speed dating'],['Breakup','Separação'],['Bad date','Mau encontro'],['Walk of shame','Regresso de manhã'],['Cheating','Traição'],['Divorce','Divórcio']],
+night:[['Hangover','Ressaca'],['Tequila shot','Shot de tequila'],['Bouncer','Segurança'],['Kebab','Kebab'],['Taxi home','Táxi para casa'],['Dance floor','Pista de dança'],['Last orders','Última rodada'],['Pub crawl','Ronda de bares'],['Stag party','Despedida de solteiro'],['Dress code','Dress code'],['Afterparty','Afterparty'],['Lost phone','Telemóvel perdido'],['Karaoke bar','Bar de karaoke'],['Glow sticks','Pulseiras fluorescentes'],['Sunrise','Nascer do sol'],['Free drink','Bebida grátis']]
+};
+
+/* Tick Tick Boom categories: [en, pt] */
+const CATS={
+general:[['Things in a kitchen','Coisas numa cozinha'],['Things that are round','Coisas redondas'],['Words that start with B','Palavras começadas por B'],['Jobs','Profissões'],['Things at the beach','Coisas que há na praia'],['Colours','Cores'],['Things with wheels','Coisas com rodas']],
+food:[['Fruits','Frutas'],['Pizza toppings','Ingredientes de pizza'],['Cocktails','Cocktails'],['Cheeses','Queijos'],['Things you put on toast','Coisas para pôr na torrada'],['Fast-food chains','Cadeias de fast food'],['Vegetables','Legumes']],
+movies:[['Disney films','Filmes da Disney'],['Superheroes','Super-heróis'],['Actors with an Oscar','Atores com um Óscar'],['TV sitcoms','Sitcoms'],['Horror films','Filmes de terror'],['Movie villains','Vilões de cinema'],['Netflix series','Séries da Netflix']],
+music:[['Bands','Bandas'],['Musical instruments','Instrumentos musicais'],['Portuguese singers','Cantores portugueses'],['Songs with a colour in the title','Músicas com uma cor no título'],['Music genres','Géneros musicais'],['Famous DJs','DJs famosos'],['Music festivals','Festivais de música']],
+sports:[['Football clubs','Clubes de futebol'],['Sports with a ball','Desportos com bola'],['Olympic sports','Desportos olímpicos'],['F1 drivers, past or present','Pilotos de F1, antigos ou atuais'],['Tennis players','Tenistas'],['Things in a gym','Coisas num ginásio'],['Football stadiums','Estádios de futebol']],
+travel:[['Capital cities','Capitais'],['Countries in Europe','Países da Europa'],['Airlines','Companhias aéreas'],['Islands','Ilhas'],['Things you pack in a suitcase','Coisas que se levam na mala'],['Cities in Portugal','Cidades portuguesas'],['Famous monuments','Monumentos famosos']],
+business:[['Car brands','Marcas de carros'],['Tech companies','Empresas de tecnologia'],['Banks','Bancos'],['Social media apps','Redes sociais'],['Supermarket chains','Cadeias de supermercados'],['Things in an office','Coisas num escritório'],['Clothing brands','Marcas de roupa']],
+love:[['Dating apps','Apps de encontros'],['Romantic films','Filmes românticos'],['Things to do on a first date','Coisas para fazer num primeiro encontro'],['Pet names for a partner','Nomes carinhosos para a cara-metade'],['Places for a date','Sítios para um encontro'],['Turn-offs on a date','Coisas que estragam um encontro'],['Famous couples','Casais famosos']],
+night:[['Drinking games','Jogos de beber'],['Hangover cures','Curas para a ressaca'],['Things in a nightclub','Coisas numa discoteca'],['Things you lose on a night out','Coisas que se perdem numa noitada'],['Shots','Shots'],['Excuses for getting home late','Desculpas para chegar tarde a casa'],['Songs everyone sings drunk','Músicas que todos cantam bêbedos']]
+};
+
+/* Pub Quiz: [qEN, aEN, qPT, aPT] */
+const QUIZ={
+general:[['How many sides does a hexagon have?','6','Quantos lados tem um hexágono?','6'],['What is the chemical symbol for gold?','Au','Qual é o símbolo químico do ouro?','Au'],['Which planet is known as the Red Planet?','Mars','Que planeta é conhecido como o Planeta Vermelho?','Marte'],['How many minutes are there in a day?','1,440','Quantos minutos tem um dia?','1440'],['What is the largest ocean on Earth?','The Pacific','Qual é o maior oceano da Terra?','O Pacífico'],['Who painted the Mona Lisa?','Leonardo da Vinci','Quem pintou a Mona Lisa?','Leonardo da Vinci'],['What is the hardest natural substance?','Diamond','Qual é a substância natural mais dura?','O diamante']],
+food:[['Which country does feta cheese come from?','Greece','De que país vem o queijo feta?','Grécia'],['What is the main ingredient of guacamole?','Avocado','Qual é o ingrediente principal do guacamole?','Abacate'],['Which spirit goes into a mojito?','White rum','Que bebida alcoólica leva um mojito?','Rum branco'],['What is sushi usually wrapped in?','Seaweed (nori)','Em que costuma ser enrolado o sushi?','Alga (nori)'],['Which nut is marzipan made from?','Almond','De que fruto seco é feito o maçapão?','Amêndoa'],['Which country does Champagne come from?','France','De que país vem o Champanhe?','França'],['Which Italian dessert means "pick me up"?','Tiramisu','Que sobremesa italiana significa "puxa-me para cima"?','Tiramisu']],
+movies:[['Which film has the line "I\'ll be back"?','The Terminator','Que filme tem a frase "I\'ll be back"?','O Exterminador Implacável'],['What is the coffee shop called in Friends?','Central Perk','Como se chama o café em Friends?','Central Perk'],['Who directed Jurassic Park?','Steven Spielberg','Quem realizou Parque Jurássico?','Steven Spielberg'],['What colour pill does Neo take in The Matrix?','Red','De que cor é o comprimido que o Neo toma em Matrix?','Vermelho'],['Which series is set in the town of Hawkins?','Stranger Things','Que série se passa na vila de Hawkins?','Stranger Things'],['What is the lion cub called in The Lion King?','Simba','Como se chama o leãozinho em O Rei Leão?','Simba'],['Who played Jack in Titanic?','Leonardo DiCaprio','Quem fez de Jack em Titanic?','Leonardo DiCaprio']],
+music:[['Which band sang "Bohemian Rhapsody"?','Queen','Que banda cantou "Bohemian Rhapsody"?','Queen'],['How many strings does a standard guitar have?','6','Quantas cordas tem uma guitarra normal?','6'],['Who is known as the "Queen of Pop"?','Madonna','Quem é conhecida como a "Rainha da Pop"?','Madonna'],['Amália Rodrigues is famous for which genre?','Fado','Amália Rodrigues é famosa por que género musical?','Fado'],['Which country first won Eurovision in 2017?','Portugal','Que país ganhou a Eurovisão pela primeira vez em 2017?','Portugal'],["What is Michael Jackson's best-selling album?",'Thriller','Qual é o álbum mais vendido de Michael Jackson?','Thriller'],['Which instrument has 88 keys?','Piano','Que instrumento tem 88 teclas?','Piano']],
+sports:[['How many players does a football team have on the pitch?','11','Quantos jogadores tem uma equipa de futebol em campo?','11'],['Which city hosted the 2016 Summer Olympics?','Rio de Janeiro','Que cidade recebeu os Jogos Olímpicos de 2016?','Rio de Janeiro'],['How many Grand Slam tournaments are there in tennis each year?','4','Quantos torneios do Grand Slam há no ténis por ano?','4'],['Who won Euro 2016?','Portugal','Quem ganhou o Euro 2016?','Portugal'],['In golf, what is one under par called?','Birdie','No golfe, como se chama uma pancada abaixo do par?','Birdie'],['Which two drivers share the record of 7 F1 world titles?','Lewis Hamilton and Michael Schumacher','Que dois pilotos partilham o recorde de 7 títulos de F1?','Lewis Hamilton e Michael Schumacher'],['In which sport do you hear "love" for zero?','Tennis','Em que desporto se diz "love" para zero?','Ténis']],
+travel:[['What is the capital of Australia?','Canberra','Qual é a capital da Austrália?','Camberra'],['In which city is the Sagrada Família?','Barcelona','Em que cidade fica a Sagrada Família?','Barcelona'],['Which river flows through Lisbon?','The Tagus','Que rio passa em Lisboa?','O Tejo'],['What is the currency of Japan?','Yen','Qual é a moeda do Japão?','Iene'],['In which country is Machu Picchu?','Peru','Em que país fica Machu Picchu?','Peru'],['What is the tallest building in the world?','Burj Khalifa','Qual é o edifício mais alto do mundo?','Burj Khalifa'],['Which country has the most people?','India','Qual é o país com mais habitantes?','Índia']],
+business:[['What does CEO stand for?','Chief Executive Officer','O que significa a sigla CEO?','Chief Executive Officer (diretor executivo)'],['Which company makes the iPhone?','Apple','Que empresa fabrica o iPhone?','Apple'],['What does IPO stand for?','Initial Public Offering','O que significa IPO?','Initial Public Offering (oferta pública inicial)'],['Which car brand has a prancing horse logo?','Ferrari','Que marca de carros tem um cavalo empinado no logótipo?','Ferrari'],['Who founded Amazon?','Jeff Bezos','Quem fundou a Amazon?','Jeff Bezos'],['On which street is the New York Stock Exchange?','Wall Street','Em que rua fica a Bolsa de Nova Iorque?','Wall Street'],['Which Swedish company sells flat-pack furniture?','IKEA','Que empresa sueca vende móveis para montar?','IKEA']]
+};
+
+/* Ballpark: [qEN, qPT, answer, unitEN, unitPT] */
+const BALL={
+general:[['How many bones are in the adult human body?','Quantos ossos tem o corpo humano adulto?',206,'',''],['How many countries are in the European Union?','Quantos países tem a União Europeia?',27,'',''],['In what year did the Berlin Wall fall?','Em que ano caiu o Muro de Berlim?',1989,'',''],['How many seconds are in an hour?','Quantos segundos tem uma hora?',3600,'',''],['In what year did humans first land on the Moon?','Em que ano o Homem pisou a Lua pela primeira vez?',1969,'',''],['How tall is the Eiffel Tower, to the tip?','Que altura tem a Torre Eiffel, até ao topo?',330,'metres','metros']],
+food:[['In what year was Coca-Cola invented?','Em que ano foi inventada a Coca-Cola?',1886,'',''],['How many teaspoons of sugar are in a 330 ml can of Coca-Cola?','Quantas colheres de chá de açúcar tem uma lata de Coca-Cola de 330 ml?',9,'teaspoons (about)','colheres (aprox.)'],['How many litres of milk does it take to make 1 kg of cheese?','Quantos litros de leite são precisos para 1 kg de queijo?',10,'litres (about)','litros (aprox.)'],['What is the most Michelin stars a restaurant can have?','Quantas estrelas Michelin, no máximo, pode ter um restaurante?',3,'stars','estrelas'],['At what temperature does water boil at sea level?','A que temperatura ferve a água ao nível do mar?',100,'°C','°C']],
+movies:[['How many Harry Potter films are there?','Quantos filmes de Harry Potter existem?',8,'',''],['In what year was the first Star Wars film released?','Em que ano estreou o primeiro filme de Star Wars?',1977,'',''],['How many seasons does Friends have?','Quantas temporadas tem Friends?',10,'',''],['How long is Titanic?','Quanto tempo dura o filme Titanic?',195,'minutes','minutos'],['How many Oscars did Titanic win?','Quantos Óscares ganhou Titanic?',11,'',''],['In what year did The Simpsons first air as a series?','Em que ano estreou a série Os Simpsons?',1989,'','']],
+music:[['In what year did The Beatles release their first album?','Em que ano lançaram os Beatles o primeiro álbum?',1963,'',''],['How many symphonies did Beethoven write?','Quantas sinfonias escreveu Beethoven?',9,'',''],['How many strings does a violin have?','Quantas cordas tem um violino?',4,'',''],['In what year did Elvis Presley die?','Em que ano morreu Elvis Presley?',1977,'',''],['In what year was Spotify launched?','Em que ano foi lançado o Spotify?',2008,'',''],['How many members did ABBA have?','Quantos membros tinham os ABBA?',4,'','']],
+sports:[['How long is a marathon?','Quanto mede uma maratona?',42.195,'km','km'],['How long is a rugby union match?','Quanto dura um jogo de râguebi?',80,'minutes','minutos'],['How many laps is the Monaco Grand Prix?','Quantas voltas tem o Grande Prémio do Mónaco?',78,'laps','voltas'],['How high is a basketball hoop?','A que altura está um cesto de basquetebol?',305,'cm','cm'],['In what year were the first modern Olympic Games?','Em que ano foram os primeiros Jogos Olímpicos modernos?',1896,'',''],['How many players are in a rugby union team on the pitch?','Quantos jogadores tem uma equipa de râguebi em campo?',15,'','']],
+travel:[['How many islands make up the Azores?','Quantas ilhas formam os Açores?',9,'',''],['How far is Lisbon from Porto by road?','Qual é a distância de Lisboa ao Porto por estrada?',313,'km (about)','km (aprox.)'],['How many time zones does Russia have?','Quantos fusos horários tem a Rússia?',11,'',''],['How tall is Mount Everest?','Que altura tem o Monte Evereste?',8849,'metres','metros'],['How long is the 25 de Abril Bridge?','Qual é o comprimento da Ponte 25 de Abril?',2277,'metres','metros'],['How many countries are there in Africa?','Quantos países há em África?',54,'','']],
+business:[['In what year was Apple founded?','Em que ano foi fundada a Apple?',1976,'',''],['In what year was Google founded?','Em que ano foi fundada a Google?',1998,'',''],['In what year did euro notes and coins come into use?','Em que ano entraram em circulação as notas e moedas de euro?',2002,'',''],['In what year did Facebook launch?','Em que ano foi lançado o Facebook?',2004,'',''],['In what year was Amazon founded?','Em que ano foi fundada a Amazon?',1994,'',''],['In what year was the Wall Street Crash?','Em que ano foi o Crash de Wall Street?',1929,'','']]
+};
+
+/* Would You Rather: [enA, enB, ptA, ptB] */
+const WYR=[
+['Always be 10 minutes late','Always be 20 minutes early','Chegar sempre 10 minutos atrasado','Chegar sempre 20 minutos adiantado'],
+['Give up coffee for a year','Give up alcohol for a year','Deixar o café durante um ano','Deixar o álcool durante um ano'],
+['Have a rewind button','Have a pause button for your life','Ter um botão de recuar','Ter um botão de pausa na vida'],
+['Only eat pizza forever','Never eat pizza again','Comer só pizza para sempre','Nunca mais comer pizza'],
+['Be famous but broke','Be rich but unknown','Ser famoso mas sem dinheiro','Ser rico mas desconhecido'],
+['Live at the beach','Live in the mountains','Viver na praia','Viver na montanha'],
+['Read minds','Be invisible','Ler pensamentos','Ser invisível'],
+['Lose your phone','Lose your wallet','Perder o telemóvel','Perder a carteira'],
+['Sing every time you speak','Dance every time you walk','Cantar sempre que falas','Dançar sempre que andas'],
+['Have no internet for a month','Have no hot water for a month','Ficar sem internet durante um mês','Ficar sem água quente durante um mês'],
+['Fight one horse-sized duck','Fight 100 duck-sized horses','Lutar contra um pato do tamanho de um cavalo','Lutar contra 100 cavalos do tamanho de um pato'],
+['Win the lottery','Live twice as long','Ganhar o Euromilhões','Viver o dobro do tempo'],
+['Always say what you think','Never speak again','Dizer sempre o que pensas','Nunca mais falar'],
+['Have your browser history made public','Have your bank account made public','Toda a gente ver o teu histórico de pesquisas','Toda a gente ver a tua conta bancária'],
+['Be a famous athlete','Be a famous musician','Ser um atleta famoso','Ser um músico famoso'],
+['Travel to the past','Travel to the future','Viajar ao passado','Viajar ao futuro'],
+['Work four days a week','Work from anywhere in the world','Trabalhar quatro dias por semana','Trabalhar de qualquer parte do mundo'],
+['Never use social media again','Never watch TV again','Nunca mais usar redes sociais','Nunca mais ver televisão'],
+['Be stuck in a lift with your boss','Be stuck in a lift with your ex','Ficar preso no elevador com o teu chefe','Ficar preso no elevador com o teu ex'],
+['Have a personal chef','Have a personal driver','Ter um chef pessoal','Ter um motorista pessoal'],
+['Always be too hot','Always be too cold','Ter sempre calor a mais','Ter sempre frio a mais'],
+['Only listen to one song forever','Only watch one film forever','Ouvir só uma música para sempre','Ver só um filme para sempre'],
+['Speak every language','Play every instrument','Falar todas as línguas','Tocar todos os instrumentos'],
+['Give up cheese','Give up chocolate','Deixar o queijo','Deixar o chocolate'],
+['Win an Oscar','Win an Olympic gold','Ganhar um Óscar','Ganhar um ouro olímpico'],
+['Have a dragon','Be a dragon','Ter um dragão','Ser um dragão'],
+['Know when you will die','Know how you will die','Saber quando vais morrer','Saber como vais morrer'],
+['Be the funniest person in the room','Be the smartest person in the room','Ser a pessoa mais engraçada da sala','Ser a pessoa mais inteligente da sala'],
+['Do karaoke in front of everyone you know','Give a speech in front of everyone you know','Fazer karaoke à frente de toda a gente que conheces','Fazer um discurso à frente de toda a gente que conheces'],
+['Have unlimited flights','Have unlimited food','Ter viagens de avião ilimitadas','Ter comida ilimitada'],
+['Never be stuck in traffic again','Never get a cold again','Nunca mais apanhar trânsito','Nunca mais apanhar uma constipação'],
+['Live without music','Live without films and series','Viver sem música','Viver sem filmes e séries'],
+['Be a kid again for a year','Retire now','Voltar a ser criança durante um ano','Reformar-te já'],
+['Only drink water','Only drink beer','Beber só água','Beber só cerveja'],
+['Text your crush by mistake','Text your mum something meant for your friends','Mandar mensagem ao teu crush sem querer','Mandar à tua mãe uma mensagem que era para os amigos'],
+['Have a third arm','Have a third eye','Ter um terceiro braço','Ter um terceiro olho'],
+['Always win at cards','Always win at board games','Ganhar sempre às cartas','Ganhar sempre nos jogos de tabuleiro'],
+['Wake up at 5am every day','Go to bed at 9pm every day','Acordar às 5h todos os dias','Deitar-te às 21h todos os dias'],
+['Have a rap theme song when you enter a room','Have a laugh track after everything you say','Ter uma música de rap quando entras numa sala','Ter risos gravados depois de tudo o que dizes'],
+['Be stuck on a desert island alone','Be stuck with someone who never stops talking','Ficar numa ilha deserta sozinho','Ficar preso com alguém que nunca se cala'],
+['Have free coffee for life','Have free taxis for life','Ter café grátis para sempre','Ter táxis grátis para sempre'],
+['Only wear tracksuits','Only wear suits','Usar só fato de treino','Usar só fato e gravata'],
+['Be able to fly','Be able to breathe underwater','Conseguir voar','Conseguir respirar debaixo de água'],
+['Have a bad haircut for a year','Have bad breath for a week','Ter um mau corte de cabelo durante um ano','Ter mau hálito durante uma semana'],
+['Relive the best day of your life','See a day 20 years from now','Reviver o melhor dia da tua vida','Ver um dia daqui a 20 anos']
+];
+const WYR_S=[
+['Your search history read out at your wedding','Your camera roll shown at your funeral','Lerem o teu histórico de pesquisa no teu casamento','Mostrarem a tua galeria no teu funeral'],
+['Lose your job over a tweet','Lose your partner over a text','Perder o emprego por causa de um tweet','Perder a cara-metade por causa de uma mensagem'],
+['Never drink alcohol again','Never have sex again','Nunca mais beber álcool','Nunca mais ter sexo'],
+['Your mum catches you in your most embarrassing moment','Your boss catches you in it','A tua mãe apanhar-te no teu momento mais embaraçoso','O teu chefe apanhar-te nesse momento'],
+['Wet yourself at a wedding','Throw up on your boss at the Christmas dinner','Fazer chichi nas calças num casamento','Vomitar em cima do chefe no jantar de Natal'],
+['Your ex writes a book about you','Your mum reads every message you ever sent','O teu ex escrever um livro sobre ti','A tua mãe ler todas as mensagens que já mandaste'],
+['Go bald at 30','Have a huge beer belly at 30','Ficar careca aos 30','Ter uma barriga de cerveja enorme aos 30'],
+['Spend a night in a police cell','Spend a night locked in IKEA','Passar uma noite numa cela','Passar uma noite fechado no IKEA'],
+['Get your ex\'s name tattooed','Get your boss\'s face tattooed','Tatuar o nome do teu ex','Tatuar a cara do teu chefe'],
+['Wake up in Ibiza with no money','Wake up at your old school with no clothes','Acordar em Ibiza sem dinheiro','Acordar na tua antiga escola sem roupa'],
+['Confess every lie you have ever told','Never be able to lie again','Confessar todas as mentiras que já disseste','Nunca mais conseguir mentir'],
+['Food poisoning on a first date','Food poisoning on your wedding day','Uma intoxicação alimentar num primeiro encontro','Uma intoxicação alimentar no dia do casamento'],
+['Know exactly how many people your partner has slept with','Never know anything about their past','Saber exatamente com quantas pessoas a tua cara-metade já dormiu','Nunca saber nada do passado dela'],
+['Get caught shoplifting','Get caught cheating at cards with your mates','Ser apanhado a roubar num supermercado','Ser apanhado a fazer batota às cartas com os amigos'],
+['A brutal hangover every Monday for a year','Never drink at weekends again','Uma ressaca brutal todas as segundas durante um ano','Nunca mais beber ao fim de semana'],
+['Lose a bet and shave your head','Lose a bet and wear a tutu to work for a week','Perder uma aposta e rapar o cabelo','Perder uma aposta e ir de tutu para o trabalho uma semana'],
+['Hand your unlocked phone to a stranger for an hour','Hand your bank card to your mates for an hour','Dar o telemóvel desbloqueado a um desconhecido durante uma hora','Dar o cartão do banco aos amigos durante uma hora'],
+['Be terrible in bed but rich','Be amazing in bed but broke','Ser péssimo na cama mas rico','Ser incrível na cama mas pobre'],
+['Your parents find your dating profile','Your future kids find your Instagram from 2012','Os teus pais encontrarem o teu perfil de encontros','Os teus futuros filhos encontrarem o teu Instagram de 2012'],
+['Fight your best mate','Fight your boss','Andar à pancada com o teu melhor amigo','Andar à pancada com o teu chefe']
+];
+
+/* Most Likely To: [en, pt] (shown after "Who's most likely to…") */
+const ML=[
+['become famous','ficar famoso'],['get lost in their own city','perder-se na própria cidade'],['forget a friend\'s birthday','esquecer-se do aniversário de um amigo'],['survive a zombie apocalypse','sobreviver a um apocalipse zombie'],['cry at a film','chorar num filme'],['start a fight over board games','armar confusão num jogo de tabuleiro'],['become a millionaire','ficar milionário'],['adopt ten cats','adotar dez gatos'],['quit their job to travel the world','despedir-se para dar a volta ao mundo'],['laugh at their own joke','rir-se da própria piada'],['fall asleep at a party','adormecer numa festa'],['order the most expensive thing on the menu','pedir o prato mais caro do menu'],['be late to their own wedding','chegar atrasado ao próprio casamento'],['win a reality show','ganhar um reality show'],['call their mum first in a crisis','ligar primeiro à mãe numa crise'],['still be at the pub at closing time','ainda estar no bar à hora de fechar'],['know all the lyrics','saber a letra toda'],['take 100 selfies to post one','tirar 100 selfies para publicar uma'],['burn water','queimar até um ovo estrelado'],['become a politician','tornar-se político'],['go viral by accident','tornar-se viral sem querer'],['eat something off the floor','comer algo que caiu ao chão'],['talk their way out of a parking ticket','livrar-se de uma multa na conversa'],['have a secret talent','ter um talento secreto'],['be the first to leave the party','ser o primeiro a sair da festa'],['plan the whole trip in a spreadsheet','planear a viagem toda numa folha de Excel'],['get into a debate with a stranger','meter-se numa discussão com um desconhecido'],['run a marathon','correr uma maratona'],['buy something useless at 3am','comprar algo inútil às 3 da manhã'],['forget where they parked','esquecer-se de onde estacionou'],['befriend the waiter','fazer amizade com o empregado'],['start their own business','abrir o próprio negócio'],['sing karaoke without being asked','cantar karaoke sem ninguém pedir'],['cheat at a game','fazer batota num jogo'],['live abroad','ir viver para o estrangeiro'],['send a message to the wrong group chat','mandar uma mensagem para o grupo errado'],['spend all their money on shoes','gastar o dinheiro todo em sapatos'],['still be in pyjamas at noon','ainda estar de pijama ao meio-dia'],['know the gossip first','saber os mexericos primeiro'],['become a reality TV judge','ser jurado num programa de TV'],['get a tattoo on holiday','fazer uma tatuagem nas férias'],['pretend to know a song','fingir que conhece uma música'],['be a terrible driver','ser um péssimo condutor'],['rescue a stray animal','resgatar um animal abandonado'],['give the best wedding speech','fazer o melhor discurso de casamento']
+];
+const ML_S=[
+['end up in a police cell one day','acabar numa cela um dia destes'],['have the dodgiest search history','ter o histórico de pesquisa mais duvidoso'],['get thrown out of a bar tonight','ser expulso de um bar esta noite'],['have lied on their CV','ter mentido no currículo'],['pee somewhere public tonight','fazer chichi na rua esta noite'],['get divorced twice','divorciar-se duas vezes'],['text their ex tonight','mandar mensagem ao ex esta noite'],['start a fight in a pub','começar uma briga num bar'],['fall for an online scam','cair num esquema na internet'],['blow their savings at a casino','torrar as poupanças num casino'],['have slept with the most people','ter dormido com mais pessoas'],['throw up in a taxi','vomitar num táxi'],['lose their wallet tonight','perder a carteira esta noite'],['get a drunk tattoo they regret','fazer uma tatuagem bêbedo e arrepender-se'],['lie to their partner about where they are tonight','mentir à cara-metade sobre onde está esta noite'],['wake up tomorrow not remembering tonight','acordar amanhã sem se lembrar de hoje'],['have a secret second phone','ter um segundo telemóvel secreto'],['fall asleep in a club toilet','adormecer na casa de banho de uma discoteca'],['get caught doing something stupid on camera','ser apanhado a fazer uma estupidez em vídeo'],['have the most embarrassing hook-up story','ter a história de engate mais embaraçosa']
+];
+
+/* Never Have I Ever: [en, pt] (after "Never have I ever…") */
+const NH=[
+['fallen asleep at work','adormeci no trabalho'],['lied about my age','menti sobre a minha idade'],['broken a bone','parti um osso'],['missed a flight','perdi um avião'],['sung karaoke','cantei karaoke'],['eaten food that fell on the floor','comi comida que caiu ao chão'],['pretended to be sick to skip work','fingi estar doente para faltar ao trabalho'],['cried at a cartoon','chorei a ver desenhos animados'],['been on TV','apareci na televisão'],['gone a whole day without my phone','passei um dia inteiro sem telemóvel'],['been to a music festival','fui a um festival de música'],['cooked for more than ten people','cozinhei para mais de dez pessoas'],['dyed my hair a crazy colour','pintei o cabelo de uma cor maluca'],['laughed at a funeral','ri-me num funeral'],['re-gifted a present','dei a outra pessoa um presente que me ofereceram'],['stalked someone on social media','andei a cuscar alguém nas redes sociais'],['locked myself out of my house','fiquei trancado fora de casa'],['been in a fight','andei à pancada'],['sent a text to the wrong person','mandei uma mensagem à pessoa errada'],['travelled alone','viajei sozinho'],['ridden a motorbike','andei de mota'],['eaten an entire pizza by myself','comi uma pizza inteira sozinho'],['walked into a glass door','dei de caras com uma porta de vidro'],["forgotten someone's name mid-conversation",'esqueci-me do nome de alguém a meio da conversa'],['been on a blind date','fui a um encontro às cegas'],['got a speeding ticket','levei uma multa por excesso de velocidade'],['lost a bet','perdi uma aposta'],['binge-watched a whole series in a weekend','vi uma série inteira num fim de semana'],['said "I love you" first','disse "amo-te" primeiro'],['quit a job without notice','despedi-me sem avisar'],['been stuck in a lift','fiquei preso num elevador'],['gone skydiving','saltei de paraquedas'],['peed in the sea','fiz xixi no mar'],["fake-laughed at my boss's joke",'fingi rir-me de uma piada do chefe'],['had a celebrity crush','tive um fraquinho por uma celebridade'],['cut my own hair','cortei o meu próprio cabelo'],['slept in a car','dormi num carro'],['been to Las Vegas','estive em Las Vegas'],['pretended to like a gift','fingi gostar de um presente'],['danced on a table','dancei em cima de uma mesa'],['lost my phone on a night out','perdi o telemóvel numa noitada'],['ghosted someone','deixei de responder a alguém sem dar explicações'],['cheated in an exam','copiei num exame'],['eaten snails','comi caracóis'],['gone three days without showering','passei três dias sem tomar banho']
+];
+const NH_S=[
+['been kicked out of a bar','fui expulso de um bar'],['thrown up in a taxi','vomitei num táxi'],['peed in the street','fiz chichi na rua'],['lied to a partner about where I was','menti à minha cara-metade sobre onde estava'],['had a one-night stand','tive uma aventura de uma noite'],['sent a nude','mandei uma foto nu'],['been taken to a police station','fui parar a uma esquadra'],["woken up somewhere with no idea how I got there",'acordei num sítio sem saber como lá fui parar'],['stolen something from a hotel','roubei alguma coisa de um hotel'],['pretended to be someone else online','fingi ser outra pessoa na internet'],['been caught in an embarrassing moment by my parents','fui apanhado pelos meus pais num momento embaraçoso'],['lost more than 100 euros on one bet','perdi mais de 100 euros numa aposta'],['lied in a job interview','menti numa entrevista de emprego'],["snooped through a partner's phone",'vasculhei o telemóvel da minha cara-metade'],['got a tattoo while drunk','fiz uma tatuagem bêbedo'],["hooked up with someone whose name I didn't know",'curti com alguém de quem não sabia o nome'],['been dumped by text','levei com os pés por mensagem'],['completely forgotten an entire night','esqueci-me de uma noite inteira'],['called in sick with a hangover','liguei a dizer que estava doente por causa da ressaca'],['cheated on someone','traí alguém']
+];
+
+/* Hot Seat questions: [en, pt] */
+const HS=[
+['What is your most embarrassing moment?','Qual foi o teu momento mais embaraçoso?'],['What is the worst gift you have ever received?','Qual foi o pior presente que já recebeste?'],['Who in this group would you swap lives with?','Com quem deste grupo trocavas de vida?'],['What is your guilty-pleasure song?','Qual é a música que ouves às escondidas?'],['What is the biggest lie you have told your parents?','Qual foi a maior mentira que contaste aos teus pais?'],['What would you do with a million euros tomorrow?','O que fazias com um milhão de euros amanhã?'],['What is your worst habit?','Qual é o teu pior hábito?'],['Which app do you spend the most time on?','Em que app passas mais tempo?'],['What is the weirdest thing you have ever eaten?','Qual foi a coisa mais estranha que já comeste?'],['Who was your first celebrity crush?','Qual foi o teu primeiro crush famoso?'],['What is the last thing you searched online?','Qual foi a última coisa que pesquisaste na internet?'],['What job would you be terrible at?','Em que profissão serias péssimo?'],['What is your most irrational fear?','Qual é o teu medo mais irracional?'],['Who here would you call at 3am in an emergency?','A quem daqui ligavas às 3 da manhã numa emergência?'],['What is something you pretend to like?','Do que é que finges gostar?'],['What is the pettiest thing you have done?','Qual foi a coisa mais mesquinha que já fizeste?'],['What would your perfect day look like?','Como seria o teu dia perfeito?'],['What is the worst advice you have ever followed?','Qual foi o pior conselho que já seguiste?'],['What is your hidden talent?','Qual é o teu talento escondido?'],['Which friend here is the worst influence?','Quem aqui é a pior influência?'],['What would you never eat, even for 100 euros?','O que nunca comerias, nem por 100 euros?'],['What is the most money you have wasted on something?','Qual foi o maior desperdício de dinheiro que já fizeste?'],['If you could delete one memory, what would it be?','Se pudesses apagar uma memória, qual seria?'],['What is the funniest thing that happened to you at work?','Qual foi a coisa mais engraçada que te aconteceu no trabalho?'],['Who was your worst teacher and why?','Quem foi o teu pior professor e porquê?'],['What would you do if you were invisible for a day?','O que farias se fosses invisível durante um dia?'],['What song would play when you walk into a room?','Que música tocaria quando entras numa sala?'],['What is your strangest dream?','Qual foi o teu sonho mais estranho?'],['What is a rule you always break?','Que regra quebras sempre?'],['What is your biggest regret from school?','Qual é o teu maior arrependimento da escola?'],['What do you do when nobody is watching?','O que fazes quando ninguém está a ver?'],['Which film always makes you cry?','Que filme te faz sempre chorar?'],['Who do you text the most?','A quem mandas mais mensagens?'],['What is your most controversial food opinion?','Qual é a tua opinião mais polémica sobre comida?'],['What is the longest you have gone without sleep?','Qual foi o máximo de tempo que ficaste sem dormir?'],['What is your worst holiday story?','Qual é a tua pior história de férias?'],['What compliment do you never forget?','Que elogio nunca esqueceste?'],['What is the worst thing you have done while bored?','Qual foi a pior coisa que fizeste por tédio?'],['Who would play you in a film of your life?','Quem faria de ti no filme da tua vida?'],['What is the most childish thing you still do?','Qual é a coisa mais infantil que ainda fazes?']
+];
+const HS_S=[
+['What is the worst thing you have done while drunk?','Qual foi a pior coisa que fizeste bêbedo?'],['What is the biggest lie you are telling someone right now?','Qual é a maior mentira que andas a contar a alguém neste momento?'],['What is your body count, give or take?','Com quantas pessoas já dormiste, mais coisa menos coisa?'],['What is your worst hook-up story?','Qual é a tua pior história de engate?'],['What is in your search history that nobody can ever see?','O que tens no histórico de pesquisa que ninguém pode ver?'],['Have you ever cheated, or been cheated on?','Já traíste ou já foste traído?'],['What is the most money you have wasted in one night?','Qual foi o máximo de dinheiro que estoiraste numa noite?'],['What is the most illegal thing you have ever done?','Qual foi a coisa mais ilegal que já fizeste?'],['What must your family never find out about you?','O que é que a tua família nunca pode saber sobre ti?'],['What is the most embarrassing thing that happened to you in bed?','Qual foi a coisa mais embaraçosa que te aconteceu na cama?'],['Who in your life can you secretly not stand?','Quem é que, na tua vida, não suportas em segredo?'],['What is the worst thing you have said about someone here behind their back?','Qual foi a pior coisa que disseste nas costas de alguém daqui?'],['When did you last cry, and why?','Quando foi a última vez que choraste, e porquê?'],['Have you ever been in the back of a police car?','Já estiveste no banco de trás de um carro da polícia?'],['What is your biggest regret with an ex?','Qual é o teu maior arrependimento com um ex?'],['What would you do if you could get away with anything for one day?','O que farias se pudesses fazer tudo sem consequências durante um dia?'],['What is the grossest thing you have ever done?','Qual foi a coisa mais nojenta que já fizeste?'],['What is your most toxic trait?','Qual é o teu traço mais tóxico?'],['Where is the weirdest place you have woken up?','Qual foi o sítio mais estranho onde acordaste?'],['What is the worst thing you have done to get out of work?','Qual foi a pior coisa que fizeste para te safares do trabalho?']
+];
+
+/* Tune In spectra: [enLeft, enRight, ptLeft, ptRight] */
+const TUNE=[
+['Cold','Hot','Frio','Quente'],['Underrated','Overrated','Subvalorizado','Sobrevalorizado'],['Cheap','Expensive','Barato','Caro'],['Boring','Exciting','Aborrecido','Emocionante'],['Healthy','Unhealthy','Saudável','Pouco saudável'],['Easy to spell','Hard to spell','Fácil de soletrar','Difícil de soletrar'],['Bad film','Great film','Filme mau','Grande filme'],['Useless invention','Useful invention','Invenção inútil','Invenção útil'],['Normal pet','Weird pet','Animal de estimação normal','Animal de estimação estranho'],['Forgettable','Iconic','Esquecível','Icónico'],['Bad habit','Good habit','Mau hábito','Bom hábito'],['Smells bad','Smells good','Cheira mal','Cheira bem'],['Mainstream','Niche','Mainstream','De nicho'],['Easy job','Hard job','Trabalho fácil','Trabalho difícil'],['Fragile','Indestructible','Frágil','Indestrutível'],['Quiet','Loud','Silencioso','Barulhento'],['Small talk topic','Deep conversation topic','Conversa de circunstância','Conversa profunda'],['Breakfast food','Dinner food','Comida de pequeno-almoço','Comida de jantar'],['Old-fashioned','Modern','Antiquado','Moderno'],['Villain','Hero','Vilão','Herói'],['Bad gift','Great gift','Mau presente','Ótimo presente'],['Rough','Smooth','Áspero','Suave'],['Sad song','Happy song','Música triste','Música alegre'],['Safe','Dangerous','Seguro','Perigoso'],['Ugly','Beautiful','Feio','Bonito'],['Low-effort date','High-effort date','Encontro com pouco esforço','Encontro com muito esforço'],['Not a sport','Definitely a sport','Não é desporto','É mesmo desporto'],['Bad superpower','Great superpower','Mau superpoder','Ótimo superpoder'],['Overpriced','Worth every cent','Caro demais','Vale cada cêntimo'],['Snack','Meal','Snack','Refeição'],['Thing kids love','Thing adults love','Coisa que as crianças adoram','Coisa que os adultos adoram'],['Guilty pleasure','Openly proud of','Prazer culpado','Orgulho assumido'],['Unknown','Famous','Desconhecido','Famoso'],['Lazy holiday','Active holiday','Férias preguiçosas','Férias ativas'],['Bad pizza topping','Great pizza topping','Mau ingrediente de pizza','Ótimo ingrediente de pizza'],['Soft','Hard','Mole','Duro'],['Weak drink','Strong drink','Bebida fraca','Bebida forte'],['Normal thing to collect','Weird thing to collect','Coisa normal de colecionar','Coisa estranha de colecionar']
+];
+const TUNE_S=[
+['Harmless','Illegal','Inofensivo','Ilegal'],['Mild hangover','Death hangover','Ressaca leve','Ressaca de morte'],['Fine to do drunk','Unforgivable drunk','Aceitável bêbedo','Imperdoável bêbedo'],['White lie','Massive lie','Mentira piedosa','Mentira monumental'],['Tell your mum','Never tell your mum','Contas à tua mãe','Nunca contas à tua mãe'],['Normal search','Delete your history now','Pesquisa normal','Apaga já o histórico'],['Good bad decision','Terrible bad decision','Má decisão que correu bem','Má decisão desastrosa'],['Clean joke','Filthy joke','Piada limpa','Piada porca'],['Fine at a wedding','Gets you thrown out','Aceitável num casamento','Dá direito a expulsão'],['Cheap night','Bankrupt night','Noite barata','Noite que dá falência'],['Smells fine','Biohazard','Cheira bem','Perigo biológico'],['Mild gossip','Career-ending gossip','Mexerico leve','Mexerico que acaba carreiras'],['Red flag','Green flag','Sinal vermelho','Sinal verde'],['Forgivable','Unforgivable','Perdoável','Imperdoável'],['Tame night out','Legendary night out','Noite calma','Noite lendária']
+];
+
+/* Two Truths, One Lie themes: [en, pt] */
+const TT=[
+['Something about your childhood','Algo da tua infância'],['A trip you took','Uma viagem que fizeste'],['Food','Comida'],['Your job or studies','O teu trabalho ou estudos'],['A time you got in trouble','Uma vez em que te meteste em sarilhos'],['A famous person','Uma pessoa famosa'],['Sports','Desporto'],['Your family','A tua família'],['Something you own','Algo que tens'],['A skill you have','Uma habilidade tua'],['Music','Música'],['A night out','Uma noitada'],['Animals','Animais'],['Something you are scared of','Algo de que tens medo'],['School','A escola'],['Something you have broken','Algo que já partiste'],['A hobby','Um passatempo'],['Your first job','O teu primeiro emprego'],['A strange coincidence','Uma coincidência estranha'],['Anything you like','O que quiseres']
+];
+const TT_S=[
+['Your worst night out','A tua pior noitada'],['A time you nearly got arrested','Uma vez em que quase foste preso'],['Your love life','A tua vida amorosa'],['Something your parents never found out','Algo que os teus pais nunca souberam'],['Your worst hangover','A tua pior ressaca'],['Your biggest lie','A tua maior mentira']
+];
+
+/* Dares (offered instead of a drink): [en, pt] */
+const DARE=[
+['Do your best impression of someone here','Faz a tua melhor imitação de alguém daqui'],['Speak in an accent until your next turn','Fala com sotaque até à tua próxima vez'],['Let the group post a story from your phone','Deixa o grupo publicar uma story do teu telemóvel'],['Sing the chorus of the last song you listened to','Canta o refrão da última música que ouviste'],['Tell the group your most-used emoji and act it out','Diz o emoji que mais usas e imita-o'],['Do 10 squats right now','Faz 10 agachamentos agora'],['Compliment every player in one sentence','Elogia cada jogador numa frase'],['Order the next round in a funny voice','Pede a próxima rodada com uma voz engraçada'],['Show the last photo in your camera roll','Mostra a última foto da tua galeria'],['Let someone send a message to a contact of your choice','Deixa alguém mandar uma mensagem a um contacto à tua escolha'],['Talk without saying "yes" or "no" until your next turn','Fala sem dizer "sim" nem "não" até à tua próxima vez'],['Do a 20-second dance with no music','Dança 20 segundos sem música'],['Tell a joke; if nobody laughs, you drink anyway','Conta uma piada; se ninguém se rir, bebes na mesma'],['Swap a piece of clothing with the player on your right','Troca uma peça de roupa com o jogador à tua direita'],['Give a 30-second speech about a random object on the table','Faz um discurso de 30 segundos sobre um objeto da mesa'],['Let the group choose your phone wallpaper for the night','Deixa o grupo escolher o teu fundo de ecrã esta noite'],['Narrate everything you do until your next turn','Narra tudo o que fazes até à tua próxima vez'],['Do your best runway walk to the bar and back','Faz a tua melhor passerelle até ao balcão e volta'],['Hold a plank for 30 seconds','Faz prancha durante 30 segundos'],['Say the alphabet backwards from M','Diz o alfabeto ao contrário a partir do M']
+];
+const DARE_S=[
+['Let the group read your last five WhatsApp messages','Deixa o grupo ler as tuas últimas cinco mensagens de WhatsApp'],['Call a contact the group picks and sing them happy birthday','Liga a um contacto escolhido pelo grupo e canta-lhe os parabéns'],['Post a story written by the group','Publica uma story escrita pelo grupo'],['Do 20 push-ups or drink double','Faz 20 flexões ou bebe a dobrar'],['Let the group scroll your camera roll for 30 seconds','Deixa o grupo ver a tua galeria durante 30 segundos'],['Show everyone your screen time','Mostra a todos o teu tempo de ecrã'],['Hand your phone to the player on your left to send one message to anyone','Dá o telemóvel ao jogador à tua esquerda para mandar uma mensagem a quem quiser'],['Show the most embarrassing photo on your phone','Mostra a foto mais embaraçosa do teu telemóvel'],['Read your last search out loud','Lê em voz alta a tua última pesquisa'],['Change your profile picture to one the group picks, for 24 hours','Muda a foto de perfil para uma escolhida pelo grupo, durante 24 horas']
+];
+
+
+/* ===== One More · app ===== */
+const GAMES={
+ wyr:{n:['Would You Rather','O Que Preferes'],d:['Two options. Everyone picks a side on three. The smaller side drinks.','Duas opções. Todos escolhem um lado ao três. O lado mais pequeno bebe.'],m:['bu'],c:'var(--a4)',i:'AB'},
+ ml:{n:['Most Likely To','Quem É Mais Capaz'],d:['Everyone points at who fits best. Most fingers drinks.','Todos apontam ao mesmo tempo. Quem for mais apontado bebe.'],m:['bu'],c:'var(--a3)',i:'→'},
+ nh:{n:['Never Have I Ever','Eu Nunca'],d:['If you have done it, you drink.','Se já fizeste, bebes.'],m:['bu'],c:'var(--a2)',i:'N'},
+ hs:{n:['Hot Seat','Na Berlinda'],d:['One player answers three questions. Dodge one, take a drink.','Um jogador responde a três perguntas. Fugir a uma custa um gole.'],m:['bu'],c:'var(--a1)',i:'H'},
+ boom:{n:['Tick Tick Boom','Bomba-Relógio'],d:['Name something in the category and pass the phone before it blows.','Diz algo da categoria e passa o telemóvel antes que expluda.'],m:['bu','br'],c:'var(--a2)',i:'*'},
+ tt:{n:['Two Truths, One Lie','Duas Verdades, Uma Mentira'],d:['One player says three things about themselves. Spot the lie.','Um jogador diz três coisas sobre si. Descubram a mentira.'],m:['bu','br'],c:'var(--a4)',i:'2:1'},
+ imp:{n:['Impostor','Impostor'],d:['Everyone sees the word except one. Find the impostor.','Todos veem a palavra menos um. Descubram o impostor.'],m:['bu','br'],c:'var(--a3)',i:'?'},
+ tune:{n:['Tune In','Sintonia'],d:['One clue, one dial. Get your team as close to the target as you can.','Uma pista, um ponteiro. Leva a tua equipa o mais perto possível do alvo.'],m:['bu','br'],team:1,c:'var(--a1)',i:'~'},
+ quiz:{n:['Pub Quiz','Quiz da Tasca'],d:['Quick-fire questions. Right answers score.','Perguntas rápidas. Respostas certas pontuam.'],m:['br'],c:'var(--a3)',i:'Q'},
+ ball:{n:['Ballpark','Palpite'],d:['Guess the number. Closest wins.','Adivinha o número. Quem ficar mais perto ganha.'],m:['br'],c:'var(--a4)',i:'#'},
+ nosay:{n:['No Saying It','Proibido Dizer'],d:['Describe as many words as you can in 60 seconds without saying them.','Descreve o máximo de palavras em 60 segundos sem as dizer.'],m:['br'],team:1,c:'var(--a2)',i:'X'}
+};
+const AVC=['#5b3df5','#ff7a59','#2bb3a0','#f5b700','#e0569b','#3a86ff','#8c6bff','#ff5d5d','#00a6c2','#9ccc3d','#b36b00','#6a6a6a'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S,H=ls.get('om_hist',[]),tab='play',timerInt=null,modalFn=null,audio=null;
+const L=(en,pt)=>S.lang==='pt'?pt:en;
+const tx=a=>a[S.lang==='pt'?1:0];
+const gname=g=>tx(GAMES[g].n);
+const MODE={bu:['Bottoms Up','Até ao Fundo'],br:['Bragging Rights','Glória Eterna']};
+const mname=m=>tx(MODE[m]);
+const TEAMN=[['Team Violet','Equipa Violeta'],['Team Coral','Equipa Coral']];
+const tname=i=>tx(TEAMN[i]);
+const col=n=>AVC[Math.max(0,(S.night?S.night.players:S.setup.players).indexOf(n))%AVC.length];
+const sipW=n=>n===1?L('sip','gole'):L('sips','goles');
+
+function fresh(){return{v:1,lang:'en',spicy:false,sips:1,dares:true,screen:'home',
+ setup:{players:ls.get('om_players',[]),mode:'bu',scoring:'solo',teams:[[],[]],games:Object.keys(GAMES),topics:['general','food','movies','music','sports','travel','business'],len:{t:'endless',rounds:10,pts:15}},
+ night:null}}
+function save(){ls.set('om_state',S);ls.set('om_players',S.setup.players)}
+
+/* ---------- content pickers ---------- */
+function pickIdx(key,len){const n=S.night;const u=n.used[key]||(n.used[key]=[]);let free=[...Array(len).keys()].filter(i=>!u.includes(i));if(!free.length){n.used[key]=[];free=[...Array(len).keys()]}const i=free[rnd(free.length)];n.used[key].push(i);return i}
+function prompt(key,reg,sp){if(S.spicy&&sp&&sp.length&&Math.random()<.65)return sp[pickIdx(key+'_s',sp.length)];return reg[pickIdx(key,reg.length)]}
+function topicPool(dict){const ok=S.night.topics.filter(t=>dict[t]&&(S.spicy||!TOPICS.find(x=>x.id===t).spicy));const ts=ok.length?ok:['general'];return ts.flatMap(t=>dict[t].map((it,i)=>({t,i,it})))}
+function topicPick(key,dict){const pool=topicPool(dict);const k=pickIdx(key+':'+S.night.topics.join(','),pool.length);return pool[k]}
+const topicName=t=>tx(TOPICS.find(x=>x.id===t).n);
+
+/* ---------- people, scores, sips ---------- */
+const players=()=>S.night.players;
+function split2(){const p=shuf(players());const h=Math.ceil(p.length/2);return[p.slice(0,h),p.slice(h)]}
+function teamsFor(){return S.night.mode==='br'&&S.night.scoring==='teams'?S.night.teams.map(t=>t.slice()):split2()}
+const teamOf=n=>S.night.teams.findIndex(t=>t.includes(n));
+function addSips(names,mult=1){const s=S.sips*mult;names.forEach(n=>S.night.sips[n]=(S.night.sips[n]||0)+s);return names.length?`${names.map(esc).join(', ')} ${names.length>1?L('drink','bebem'):L('drinks','bebe')} ${s} ${sipW(s)}`:L('Nobody drinks this time.','Ninguém bebe desta vez.')}
+function award(names,pts){const n=S.night;if(!names.length)return L('No points this time.','Sem pontos desta vez.');
+ if(n.scoring==='teams'&&n.mode==='br'){const ts=[...new Set(names.map(teamOf).filter(i=>i>=0))];ts.forEach(i=>n.scores['T'+i]=(n.scores['T'+i]||0)+pts);return ts.map(tname).join(' & ')+` +${pts}`}
+ names.forEach(x=>n.scores[x]=(n.scores[x]||0)+pts);return `${names.map(esc).join(', ')} +${pts}`}
+function teamResult(teams,a,b){/* a,b = team scores; returns lines */const n=S.night,lines=[];
+ if(n.mode==='bu'){if(a===b)lines.push(L('Draw! Everyone drinks.','Empate! Bebem todos.')),lines.push(addSips(players()));else{const lose=a<b?0:1;lines.push(addSips(teams[lose]))}}
+ else{if(n.scoring==='teams'){if(a===b){award([teams[0][0]],1);award([teams[1][0]],1);lines.push(L('Draw: +1 each team','Empate: +1 para cada equipa'))}else{const w=a>b?0:1;lines.push(award([teams[w][0]],2))}}
+ else{if(a===b){lines.push(award(players(),1))}else{const w=a>b?0:1;lines.push(award(teams[w],2))}}}
+ return lines}
+function standings(){const n=S.night;if(n.mode==='bu'){return players().map(p=>[p,n.sips[p]||0]).sort((a,b)=>b[1]-a[1])}
+ if(n.scoring==='teams')return[0,1].map(i=>[tname(i),n.scores['T'+i]||0]).sort((a,b)=>b[1]-a[1]);
+ return players().map(p=>[p,n.scores[p]||0]).sort((a,b)=>b[1]-a[1])}
+function rotate(key){const n=S.night;n.rot[key]=((n.rot[key]??rnd(players().length))+1)%players().length;return players()[n.rot[key]]}
+
+/* ---------- night flow ---------- */
+function availGames(){const s=S.setup,np=s.players.length;return Object.keys(GAMES).filter(g=>GAMES[g].m.includes(s.mode)&&(!GAMES[g].team||np>=4))}
+function startNight(){const s=S.setup;const games=s.games.filter(g=>availGames().includes(g));if(s.players.length<3||!games.length)return;
+ if(s.players.length<4)s.scoring='solo';if(s.mode==='br'&&s.scoring==='teams')fixTeams();
+ S.night={id:'n'+Date.now().toString(36),started:Date.now(),mode:s.mode,scoring:s.mode==='br'?s.scoring:'solo',teams:s.teams.map(t=>t.slice()),players:s.players.slice(),games,topics:s.topics.length?s.topics.slice():['general'],len:{...s.len},round:0,scores:{},sips:{},used:{},rot:{},log:[],last:null,cur:null};
+ newRound()}
+function newRound(){const n=S.night;let opts=n.games.filter(g=>g!==n.last);if(!opts.length)opts=n.games;const g=opts[rnd(opts.length)];n.last=g;n.round++;n.cur=initRound(g);S.screen='round';tab='play';save();render();top()}
+const sipTotal=()=>Object.values(S.night.sips).reduce((a,b)=>a+b,0);
+function finishRound(lines){const n=S.night,r=n.cur;r.step='done';r.lines=lines;r.dare=n.mode==='bu'&&S.dares&&sipTotal()>r.sipsAt?prompt('dare',DARE,DARE_S):null;n.log.push({g:r.g,lines});save();render()}
+function nightOver(){const n=S.night;if(n.len.t==='rounds'&&n.round>=n.len.rounds)return true;if(n.len.t==='points'&&n.mode==='br'&&Math.max(0,...standings().map(x=>x[1]))>=n.len.pts)return true;return false}
+function next(){stopTimer();if(nightOver())return endNight();newRound()}
+function endNight(){const n=S.night;stopTimer();if(n.log.length){const st=standings();H=H.filter(x=>x.id!==n.id);H.push({id:n.id,started:n.started,mode:n.mode,scoring:n.scoring,players:n.players,rounds:n.log.length,standings:st,spicy:S.spicy});ls.set('om_hist',H)}
+ S.ended={mode:n.mode,scoring:n.scoring,standings:standings(),rounds:n.log.length};S.night=null;S.screen='end';tab='play';save();render();top()}
+
+/* ---------- round initialisers ---------- */
+function initRound(g){const r={g,step:'play',sel:[],sipsAt:sipTotal()};
+ if(g==='wyr')r.item=prompt('wyr',WYR,WYR_S);
+ if(g==='ml')r.item=prompt('ml',ML,ML_S);
+ if(g==='nh')r.item=prompt('nh',NH,NH_S),r.step='pick';
+ if(g==='hs'){r.who=rotate('hs');r.qs=[0,1,2].map(()=>prompt('hs',HS,HS_S))}
+ if(g==='boom'){r.item=topicPick('boom',CATS);r.step='ready'}
+ if(g==='tt'){r.who=rotate('tt');r.item=prompt('tt',TT,TT_S)}
+ if(g==='imp'){r.item=topicPick('imp',WORDS);r.imp=players()[rnd(players().length)];r.i=0;r.shown=false;r.step='reveal'}
+ if(g==='tune'){r.teams=teamsFor();r.turn=0;r.pts=[];tuneTurn(r)}
+ if(g==='quiz'){r.item=topicPick('quiz',QUIZ);r.step='q'}
+ if(g==='ball'){r.item=topicPick('ball',BALL);r.step='q'}
+ if(g==='nosay'){r.teams=teamsFor();r.turn=0;r.got=[];nosayTurn(r)}
+ return r}
+function tuneTurn(r){r.spec=prompt('tune',TUNE,TUNE_S);r.target=8+rnd(85);r.guess=50;r.giver=r.teams[r.turn][rnd(r.teams[r.turn].length)];r.step='peek'}
+function nosayTurn(r){r.desc=r.teams[r.turn][rnd(r.teams[r.turn].length)];r.count=0;r.word=null;r.step='ready'}
+function tuneScore(d){d=Math.abs(d);return d<=4?4:d<=10?3:d<=17?2:0}
+
+/* ---------- views ---------- */
+function render(){
+ document.documentElement.classList.toggle('spicy',!!S.spicy);
+ document.documentElement.lang=S.lang==='pt'?'pt-PT':'en';
+ const inRound=S.screen==='round'&&S.night&&tab==='play';
+ $('#quit').hidden=!inRound;$('.bar').classList.toggle('inround',inRound);$('#quit').querySelector('span').textContent=L('Quit','Sair');
+ const rp=$('#rpill');rp.hidden=!inRound;if(inRound)rp.textContent=`${L('Round','Ronda')} ${S.night.round}`;
+ $('#cog').setAttribute('aria-pressed',tab==='settings');$('#cog').setAttribute('aria-label',L('Settings','Definições'));
+ document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-current',b.dataset.tab===tab);b.querySelector('span').textContent=({play:L('Play','Jogar'),nights:L('Nights','Noites'),how:L('How to','Como jogar')})[b.dataset.tab]});
+ const app=$('#app');
+ app.innerHTML=tab==='settings'?settingsView():tab==='nights'?nightsView():tab==='how'?howView():S.screen==='round'&&S.night?roundView():S.screen==='end'&&S.ended?endView():homeView();
+ if(inRound)paintLive()}
+const top=()=>$('#scroll').scrollTo({top:0});
+
+function homeView(){const s=S.setup,n=S.night,np=s.players.length,av=availGames();S.ui=S.ui||{};if(np<4&&s.scoring==='teams')s.scoring='solo';
+ const sel=s.games.filter(g=>av.includes(g));
+ const topics=TOPICS.filter(t=>!t.spicy||S.spicy);
+ const ready=np>=3&&sel.length>0;
+ return `
+ ${n?`<div class="banner"><div><div class="lab">${L('Night in progress','Noite a decorrer')}</div><b>${mname(n.mode)} · ${L('Round','Ronda')} ${n.round}</b></div><button class="btn sm" data-a="endNight">${L('End night','Terminar')}</button></div>
+ <button class="btn a2 w cont" data-a="resume">${L('Continue the night','Continuar a noite')}</button>`:''}
+ <h2 class="h2">${L('Who\'s playing?','Quem joga?')}</h2>
+ <div class="st">
+  <form id="addForm" class="row"><input type="text" id="pname" placeholder="${L('Add a name','Adicionar nome')}" maxlength="16" autocomplete="off" ${n?'disabled':''}><button class="btn a1 sm" ${n?'disabled':''}>${L('Add','Adicionar')}</button></form>
+  <div class="chips">${s.players.map((p,i)=>`<span class="chip${n?' nb':''}" style="background:${AVC[i%AVC.length]}22"><span>${esc(p)}</span>${n?'':`<button data-a="delp" data-v="${i}" aria-label="${L('Remove','Remover')} ${esc(p)}">×</button>`}</span>`).join('')||`<span class="note" style="margin:0">${L('Add at least 3 players.','Adiciona pelo menos 3 jogadores.')}</span>`}</div>
+ </div>
+ <h2 class="h2">${L('Pick your poison','Escolhe o teu veneno')}</h2>
+ <div class="modes">
+  <button class="mode" data-a="mode" data-v="bu" aria-pressed="${s.mode==='bu'}"><b>${mname('bu')}</b><small>${L('Lose a round, take a sip.','Perdes a ronda, bebes um gole.')}</small></button>
+  <button class="mode" data-a="mode" data-v="br" aria-pressed="${s.mode==='br'}"><b>${mname('br')}</b><small>${L('Score points, win the night.','Soma pontos, ganha a noite.')}</small></button>
+ </div>
+ ${s.mode==='br'?`<div class="opt2" style="margin-top:12px;border:0;padding:0"><div><b>${L('Keep score','Pontuação')}</b><small>${np<4?L('Teams need 4+ players','Equipas só com 4+ jogadores'):s.scoring==='solo'?L('Everyone for themselves','Cada um por si'):L('Two fixed teams all night','Duas equipas fixas toda a noite')}</small></div><div class="seg sm"><button data-a="scoring" data-v="solo" aria-pressed="${s.scoring==='solo'}">${L('Solo','Solo')}</button><button data-a="scoring" data-v="teams" aria-pressed="${s.scoring==='teams'}" ${np<4?'disabled':''}>${L('Teams','Equipas')}</button></div></div>
+  ${s.scoring==='teams'?teamsBox():''}`:''}
+ <h2 class="h2">${L('Games','Jogos')}<button class="btn sm" data-a="ui" data-v="games" aria-expanded="${!!S.ui.games}">${S.ui.games?L('Done','Feito'):L('Choose','Escolher')}</button></h2>
+ ${S.ui.games?'':`<p class="note sumline">${sel.length===av.length?L(`All ${av.length} games`,`Todos os ${av.length} jogos`):sel.map(gname).join(' · ')}</p>`}
+ ${!S.ui.games?'':`<div class="tiles">${av.map(g=>`<button class="tile" data-a="game" data-v="${g}" aria-pressed="${s.games.includes(g)}">${gname(g)}${GAMES[g].team?`<small>${L('Team game','Jogo de equipa')}</small>`:''}${s.games.includes(g)?'<span class="tk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':''}</button>`).join('')}</div>`}
+ ${np<4?`<p class="note">${L('Team games unlock with 4+ players.','Os jogos de equipa desbloqueiam com 4+ jogadores.')}</p>`:''}
+ <h2 class="h2">${L('Topics','Temas')}<button class="btn sm" data-a="ui" data-v="topics" aria-expanded="${!!S.ui.topics}">${S.ui.topics?L('Done','Feito'):L('Choose','Escolher')}</button></h2>
+ ${S.ui.topics?'':`<p class="note sumline">${s.topics.filter(t=>topics.some(x=>x.id===t)).length===topics.length?L('All topics','Todos os temas'):s.topics.filter(t=>topics.some(x=>x.id===t)).map(topicName).join(' · ')||L('General only','Só geral')}</p>`}
+ ${!S.ui.topics?'':`<div class="tiles">${topics.map(t=>`<button class="tile" data-a="topic" data-v="${t.id}" aria-pressed="${s.topics.includes(t.id)}">${tx(t.n)}${t.spicy?`<small>${L('Spicy','Picante')}</small>`:''}${s.topics.includes(t.id)?'<span class="tk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':''}</button>`).join('')}</div>`}
+ <h2 class="h2">${L('How long?','Quanto tempo?')}</h2>
+ <div class="seg"><button data-a="lent" data-v="endless" aria-pressed="${s.len.t==='endless'}">${L('Endless','Sem fim')}</button><button data-a="lent" data-v="rounds" aria-pressed="${s.len.t==='rounds'}">${L('Rounds','Rondas')}</button>${s.mode==='br'?`<button data-a="lent" data-v="points" aria-pressed="${s.len.t==='points'}">${L('First to','Primeiro a')}</button>`:''}</div>
+ ${s.len.t==='rounds'?`<div class="stepper"><button class="ib" data-a="len" data-v="-5" aria-label="${L('Fewer','Menos')}">−</button><b>${s.len.rounds}</b><button class="ib" data-a="len" data-v="5" aria-label="${L('More','Mais')}">+</button><span class="lab">${L('rounds','rondas')}</span></div>`:''}
+ ${s.len.t==='points'&&s.mode==='br'?`<div class="stepper"><button class="ib" data-a="lenp" data-v="-5" aria-label="${L('Fewer','Menos')}">−</button><b>${s.len.pts}</b><button class="ib" data-a="lenp" data-v="5" aria-label="${L('More','Mais')}">+</button><span class="lab">${L('points','pontos')}</span></div>`:''}
+ <div class="sticky"><div class="sum">${np<3?L(`Add ${3-np} more to start`,`Faltam ${3-np} jogadores`):!sel.length?L('Pick at least one game','Escolhe pelo menos um jogo'):`${np} ${L('players','jogadores')} · ${mname(s.mode)} · ${sel.length} ${sel.length===1?L('game','jogo'):L('games','jogos')}`}</div>
+ ${n?`<button class="btn a2 w" data-a="resume">${L('Continue the night','Continuar a noite')}</button>`:`<button class="btn a1 w" data-a="start" ${ready?'':'disabled'}>${L('Start the night','Começar a noite')}</button>`}</div>`}
+
+function fixTeams(){const s=S.setup;const all=s.players;s.teams=s.teams.map(t=>t.filter(p=>all.includes(p)));all.forEach(p=>{if(!s.teams[0].includes(p)&&!s.teams[1].includes(p))(s.teams[0].length<=s.teams[1].length?s.teams[0]:s.teams[1]).push(p)})}
+function teamsBox(){fixTeams();const s=S.setup;return `<div class="teams">${s.teams.map((t,i)=>`<div class="team" style="background:${i?'var(--a2)':'var(--a4)'}"><b>${tname(i)}</b>${t.map(p=>`<button data-a="swap" data-v="${esc(p)}">${esc(p)} <span aria-hidden="true">⇄</span></button>`).join('')||`<span class="note">—</span>`}</div>`).join('')}</div>
+ <div class="row" style="justify-content:space-between;margin-top:8px"><span class="note" style="margin:0">${L('Tap a name to switch team.','Toca num nome para trocar de equipa.')}</span><button class="link" data-a="shuffle">${L('Shuffle','Baralhar')}</button></div>`}
+
+function pickGrid(items,multi,extra=''){const r=S.night.cur;return `<div class="pgrid">${items.map(([id,label])=>`<button class="pbtn" data-a="${multi?'tog':'one'}" data-v="${esc(id)}" aria-pressed="${r.sel.includes(id)}"><i style="background:${AVC[Math.max(0,players().indexOf(id))%AVC.length]}"></i><span>${esc(label)}</span></button>`).join('')}${extra}</div>`}
+const pl=list=>list.map(p=>[p,p]);
+function head(r){return `<div class="ghead"><span class="gtag">${mname(S.night.mode)}</span><span class="lab">${S.night.len.t==='rounds'?`${S.night.round}/${S.night.len.rounds}`:''}</span></div>
+ <h2 style="font-size:28px;margin-top:10px">${gname(r.g)}</h2><p class="howline">${tx(GAMES[r.g].d)}</p>`}
+function doneView(r){const st=standings();return `<div class="res">${r.lines.map(l=>`<p>${l}</p>`).join('')}${r.dare?`<p class="dare">${L('Not drinking? Dare:','Não queres beber? Desafio:')} ${esc(tx(r.dare))}</p>`:''}</div>
+ <div class="lab" style="margin-top:16px">${S.night.mode==='bu'?L('Sip tally','Contagem de goles'):L('Standings','Classificação')}</div>
+ <div class="stand">${st.map(([k,v])=>`<span>${esc(k)} <b>${v}</b></span>`).join('')}</div>
+ <div class="sticky"><button class="btn a1 w" data-a="next">${nightOver()?L('See the results','Ver resultados'):L('One more round','Mais uma ronda')}</button></div>`}
+function confirmBar(label,act='confirm'){return `<div class="sticky"><button class="btn a1 w" data-a="${act}">${label}</button></div>`}
+
+function roundView(){const r=S.night.cur,n=S.night,bu=n.mode==='bu';let b=head(r);
+ if(r.step==='done')return b+doneView(r);
+ switch(r.g){
+ case'wyr':b+=`<div class="vs"><div class="opt">${esc(tx([r.item[0],r.item[2]]))}</div><span class="or">${L('OR','OU')}</span><div class="opt">${esc(tx([r.item[1],r.item[3]]))}</div></div>
+  <div class="picker"><div class="lab">${L('Who was on the smaller side?','Quem ficou do lado mais pequeno?')}</div>${pickGrid(pl(players()),1)}</div>${confirmBar(L('Log it','Registar'))}`;break;
+ case'ml':b+=`<div class="card a4"><div class="lab">${L('Who\'s most likely to…','Quem é mais capaz de…')}</div><div class="big">${esc(tx(r.item))}</div></div>
+  <div class="picker"><div class="lab">${L('Who got the most fingers?','Quem foi mais apontado?')}</div>${pickGrid(pl(players()),1)}</div>${confirmBar(L('Log it','Registar'))}`;break;
+ case'nh':b+=`<div class="card a3"><div class="lab">${L('Never have I ever…','Eu nunca…')}</div><div class="big">${esc(tx(r.item))}</div></div>
+  <div class="picker"><div class="lab">${L('Who has done it?','Quem já fez?')}</div>${pickGrid(pl(players()),1)}</div>${confirmBar(L('Log it','Registar'))}`;break;
+ case'hs':b+=`<div class="card a1"><div class="lab">${L('In the hot seat','Na berlinda')}</div><div class="big">${esc(r.who)}</div></div>
+  <ol class="qs">${r.qs.map((q,i)=>`<li><b>${i+1}</b><span>${esc(tx(q))}</span></li>`).join('')}</ol>
+  <div class="picker"><div class="lab">${L('How many did they dodge?','A quantas perguntas fugiu?')}</div><div class="seg" style="margin-top:8px">${[0,1,2,3].map(k=>`<button data-a="dodge" data-v="${k}" aria-pressed="${r.dodge===k}">${k}</button>`).join('')}</div></div>${confirmBar(L('Log it','Registar'))}`;break;
+ case'boom':b+=`<div class="card a2"><div class="lab">${L('Category','Categoria')}</div><div class="big">${esc(tx(r.item.it))}</div></div>`;
+  if(r.step==='ready')b+=`<p class="note">${L('Host lights the fuse. Say one answer, pass the phone. No repeats, no stalling.','O anfitrião acende o rastilho. Diz uma resposta e passa o telemóvel. Sem repetir, sem empatar.')}</p>${confirmBar(L('Light the fuse','Acender o rastilho'),'arm')}`;
+  else if(r.step==='tick')b+=`<div class="bomb tick" aria-live="polite">${L('Pass it!','Passa!')}</div>`;
+  else b+=`<div class="bomb boom" role="alert">BOOM!</div><div class="picker"><div class="lab">${L('Who was holding it?','Quem tinha a bomba?')}</div>${pickGrid(pl(players()),0)}</div>${confirmBar(L('Log it','Registar'))}`;break;
+ case'tt':b+=`<div class="card a4"><div class="lab">${esc(r.who)}${L(', tell us about…',', fala-nos de…')}</div><div class="big">${esc(tx(r.item))}</div></div>
+  <p class="note">${L('Two truths and one lie. Everyone else picks the lie, then the teller reveals.','Duas verdades e uma mentira. Os outros escolhem a mentira e depois revela-se.')}</p>
+  <div class="picker"><div class="lab">${bu?L('Who picked wrong?','Quem errou?'):L('Who spotted the lie?','Quem acertou na mentira?')}</div>${pickGrid(pl(players().filter(p=>p!==r.who)),1)}</div>${confirmBar(L('Log it','Registar'))}`;break;
+ case'imp':b+=impView(r);break;
+ case'tune':b+=tuneView(r);break;
+ case'quiz':b+=`<div class="card a3"><div class="lab">${esc(topicName(r.item.t))}</div><div class="big">${esc(S.lang==='pt'?r.item.it[2]:r.item.it[0])}</div></div>`;
+  if(r.step==='q')b+=`<p class="note">${L('Everyone answers out loud or on a napkin.','Todos respondem em voz alta ou num guardanapo.')}</p>${confirmBar(L('Reveal answer','Revelar resposta'),'reveal')}`;
+  else b+=`<div class="res"><p>${L('Answer:','Resposta:')} ${esc(S.lang==='pt'?r.item.it[3]:r.item.it[1])}</p></div><div class="picker"><div class="lab">${L('Who got it right?','Quem acertou?')}</div>${scorePick(1)}</div>${confirmBar(L('Log it','Registar'))}`;break;
+ case'ball':{const it=r.item.it,unit=S.lang==='pt'?it[4]:it[3];b+=`<div class="card a4"><div class="lab">${esc(topicName(r.item.t))}</div><div class="big">${esc(S.lang==='pt'?it[1]:it[0])}</div></div>`;
+  if(r.step==='q')b+=`<p class="note">${n.scoring==='teams'?L('Each team agrees on one number.','Cada equipa escolhe um número.'):L('Everyone says a number. No phones!','Cada um diz um número. Nada de telemóveis!')}</p>${confirmBar(L('Reveal answer','Revelar resposta'),'reveal')}`;
+  else b+=`<div class="res"><p style="font:400 30px 'Archivo Black',sans-serif">${fmtNum(it[2],unit)} ${esc(unit)}</p></div><div class="picker"><div class="lab">${L('Who was closest?','Quem ficou mais perto?')}</div>${scorePick(1)}</div>${confirmBar(L('Log it','Registar'))}`;break}
+ case'nosay':b+=nosayView(r);break}
+ return b}
+function fmtNum(v,unit){if(!unit&&Number.isInteger(v)&&v>=1000&&v<=2100)return String(v);return v.toLocaleString(S.lang==='pt'?'pt-PT':'en')}
+function scorePick(multi){const n=S.night;if(n.scoring==='teams')return pickGrid([[ 'T0',tname(0)],['T1',tname(1)]],multi);return pickGrid(pl(players()),multi)}
+
+function impView(r){const p=players();if(r.step==='reveal'){const who=p[r.i],imp=who===r.imp;
+ return `<p class="note" style="text-align:center">${L('Pass the phone. Only','Passa o telemóvel. Só')} <b>${esc(who)}</b> ${L('looks.','pode ver.')}</p>
+ ${r.shown?`<div class="flipc ${imp?'imp':'on'}">${imp?`<div class="lab" style="color:inherit">${L('Shh, you are the','Shh, és o')}</div><div class="big">${L('Impostor','Impostor')}</div><div class="gtag">${esc(topicName(r.item.t))}</div>`:`<div class="lab">${L('The word','A palavra')}</div><div class="big">${esc(tx(r.item.it))}</div><div class="gtag">${esc(topicName(r.item.t))}</div>`}</div>
+ ${confirmBar(r.i<p.length-1?L('Hide & pass to ','Esconder e passar a ')+esc(p[r.i+1]):L('Hide & start talking','Esconder e começar'),'impnext')}`
+ :`<button class="flipc" data-a="impshow" style="cursor:pointer"><div class="q">?</div><div class="big" style="font-size:24px">${esc(who)}</div><div class="lab" style="color:inherit">${L('Tap to see your card','Toca para ver a tua carta')}</div></button>`}`}
+ return `<p class="note">${L('Each player says one word linked to the secret. Two rounds, then vote on three.','Cada jogador diz uma palavra ligada ao segredo. Duas voltas e votem ao três.')}</p>
+ <div class="picker"><div class="lab">${L('Who did the group vote out?','Quem foi expulso pelo grupo?')}</div>${pickGrid(pl(p),0,`<button class="pbtn wide" data-a="one" data-v="__tie" aria-pressed="${r.sel.includes('__tie')}">${L("It's a tie",'Empate')}</button>`)}</div>${confirmBar(L('Reveal the impostor','Revelar o impostor'))}`}
+
+function dialHTML(r,showTarget,showGuess){const t=r.target;const bands=showTarget?[[17,'var(--a4)'],[10,'var(--a3)'],[4,'var(--a2)']].map(([w,c])=>`<div class="band" style="left:${t}%;width:${w*2}%;background:${c}"></div>`).join(''):'';
+ return `<div class="dial" aria-hidden="true">${bands}${showGuess?`<div class="needle" style="left:${r.guess}%"></div>`:''}</div><div class="ends"><span>← ${esc(tx([r.spec[0],r.spec[2]]))}</span><span>${esc(tx([r.spec[1],r.spec[3]]))} →</span></div>`}
+function tuneView(r){const team=r.teams[r.turn],tn=tname(r.turn);
+ const info=`<div class="row" style="margin-top:12px"><span class="gtag" style="background:${r.turn?'var(--a2)':'var(--a4)'}">${tn}</span><span class="note" style="margin:0">${team.map(esc).join(', ')}</span></div>`;
+ if(r.step==='peek')return info+`<div class="card a1"><div class="lab">${L('Clue giver','Quem dá a pista')}</div><div class="big">${esc(r.giver)}</div></div><p class="note">${L('Everyone else looks away. Only the clue giver sees the target.','Os outros desviam o olhar. Só quem dá a pista vê o alvo.')}</p>${confirmBar(L('Show me the target','Mostrar o alvo'),'tshow')}`;
+ if(r.step==='show')return info+dialHTML(r,1,0)+`<p class="note">${L('Think of one clue that sits at that spot between the two ends. Say it out loud, then hide the target.','Pensa numa pista que fique nesse ponto entre os dois extremos. Diz em voz alta e esconde o alvo.')}</p>${confirmBar(L('Hide & let them guess','Esconder e deixar adivinhar'),'thide')}`;
+ if(r.step==='guess')return info+dialHTML(r,0,1)+`<label class="lab" for="dialr" style="display:block;margin-top:14px">${L('Team moves the dial','A equipa move o ponteiro')}</label><input type="range" id="dialr" min="0" max="100" value="${r.guess}">${confirmBar(L('Lock it in','Confirmar'),'tlock')}`;
+ const sc=tuneScore(r.guess-r.target);
+ return info+dialHTML(r,1,1)+`<div class="res"><p style="font:400 26px 'Archivo Black',sans-serif">${sc===4?L('Bullseye!','Na mouche!'):sc?L('Close!','Perto!'):L('Way off','Longe demais')} · ${sc} ${L('pts','pts')}</p>${sc===4&&S.night.mode==='bu'?`<p>${L('Hand out','Distribuam')} ${S.sips*2} ${sipW(2)}!</p>`:''}</div>${confirmBar(r.turn===0?L('Next team','Próxima equipa'):L('Final score','Resultado final'),'tnext')}`}
+
+function nosayView(r){const team=r.teams[r.turn];
+ const info=`<div class="row" style="margin-top:12px"><span class="gtag" style="background:${r.turn?'var(--a2)':'var(--a4)'}">${tname(r.turn)}</span><span class="note" style="margin:0">${team.map(esc).join(', ')}</span></div>`;
+ if(r.step==='ready')return info+`<div class="card a1"><div class="lab">${L('Describer','Quem descreve')}</div><div class="big">${esc(r.desc)}</div></div><p class="note">${L('60 seconds. Describe the word without saying it, rhyming or spelling it. Your team guesses.','60 segundos. Descreve a palavra sem a dizer, rimar ou soletrar. A tua equipa adivinha.')}</p>${confirmBar(L('Start the clock','Começar'),'nsgo')}`;
+ if(r.step==='go')return info+`<div class="timer" id="tm">60</div><div class="flipc on" style="aspect-ratio:auto;min-height:200px"><div class="big">${esc(tx(r.word.it))}</div><div class="gtag">${esc(topicName(r.word.t))}</div></div>
+  <div class="row" style="margin-top:16px;flex-wrap:nowrap"><button class="btn w" data-a="nsskip">${L('Skip','Passar')}</button><button class="btn a3 w" data-a="nsgot">${L('Got it','Acertou')} (${r.count})</button></div>`;
+ return info+`<div class="score"><div><span class="lab">${tname(0)}</span><b>${r.got[0]??'–'}</b></div><div><span class="lab">${tname(1)}</span><b>${r.got[1]??'–'}</b></div></div>${confirmBar(r.turn===0?L('Next team','Próxima equipa'):L('Final score','Resultado final'),'nsnext')}`}
+
+function endView(){const e=S.ended,bu=e.mode==='bu';const st=e.standings;
+ return `<div class="card a1" style="margin-top:8px"><div class="lab">${mname(e.mode)} · ${e.rounds} ${L('rounds','rondas')}</div><div class="big">${bu?L('That\'s last orders!','Última rodada!'):`${esc(st[0]?st[0][0]:'')} ${L('wins the night','ganha a noite')}`}</div></div>
+ ${bu&&st.length?`<div class="score"><div><span class="lab">${L('Thirstiest','Maior esponja')}</span><b style="font-size:22px">${esc(st[0][0])}</b></div><div><span class="lab">${L('Untouchable','Intocável')}</span><b style="font-size:22px">${esc(st[st.length-1][0])}</b></div></div>`:''}
+ <div class="podium">${st.map(([k,v],i)=>`<div class="prow"><span class="rk">${i+1}</span><span class="nm">${esc(k)}</span><span class="v">${v}${bu?` <small class="lab">${sipW(v)}</small>`:''}</span></div>`).join('')}</div>
+ <div class="sticky"><button class="btn a1 w" data-a="home">${L('Back to start','Voltar ao início')}</button></div>`}
+
+function settingsView(){return `<h2 class="h2">${L('Settings','Definições')}</h2><div class="st">
+ <div class="opt2"><div><b>${L('Language','Idioma')}</b><small>${L('Screens and all prompts','Ecrãs e todas as perguntas')}</small></div><div class="seg sm"><button data-a="lang" data-v="en" aria-pressed="${S.lang==='en'}">EN</button><button data-a="lang" data-v="pt" aria-pressed="${S.lang==='pt'}">PT</button></div></div>
+ <div class="opt2"><div><b>${L('Spicy mode','Modo picante')}</b><small>${L('Edgier questions, choices and dares + 2 extra topics. 18+.','Perguntas, escolhas e desafios mais ousados + 2 temas extra. 18+.')}</small></div><button class="sw" data-a="spicy" aria-pressed="${S.spicy}" aria-label="${L('Spicy mode','Modo picante')}"></button></div>
+ <div class="opt2"><div><b>${L('Sips per drink','Goles por bebida')}</b><small>${L('How hard a loss hits','Quanto custa perder')}</small></div><div class="seg sm">${[1,2,3].map(k=>`<button data-a="sips" data-v="${k}" aria-pressed="${S.sips===k}">${k}</button>`).join('')}</div></div>
+ <div class="opt2"><div><b>${L('Dare instead','Desafio em vez de beber')}</b><small>${L('Offer a dare to anyone not drinking','Oferece um desafio a quem não quer beber')}</small></div><button class="sw" data-a="dares" aria-pressed="${S.dares}" aria-label="${L('Dare instead','Desafio em vez de beber')}"></button></div>
+ </div><p class="note">${L('Please drink responsibly. Water counts as a sip too.','Bebe com moderação. Água também conta como gole.')}</p>
+ <div class="sticky"><button class="btn a1 w" data-a="closeSet">${L('Done','Feito')}</button></div>`}
+
+function nightsView(){const list=H.slice().sort((a,b)=>b.started-a.started);
+ if(!list.length)return `<h2 class="h2">${L('Past nights','Noites passadas')}</h2><div class="empty">${L('Finished nights show up here.','As noites terminadas aparecem aqui.')}</div>`;
+ const loc=S.lang==='pt'?'pt-PT':undefined;
+ return `<h2 class="h2">${L('Past nights','Noites passadas')}<button class="link" data-a="clearAll">${L('Clear all','Apagar tudo')}</button></h2>${list.map(h=>{const st=h.standings||[],bu=h.mode==='bu';
+ return `<div class="st night"><div class="top"><div><div class="t">${new Date(h.started).toLocaleDateString(loc,{day:'numeric',month:'short'})} · ${mname(h.mode)}</div><div class="note" style="margin:2px 0 0">${h.rounds} ${L('rounds','rondas')}${h.spicy?' · '+L('Spicy','Picante'):''}</div></div><button class="trash" data-a="delNight" data-v="${esc(h.id)}" aria-label="${L('Delete night','Apagar noite')}"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>
+ <div class="stand">${st[0]?`<span style="background:var(--a3)">${bu?L('Thirstiest','Maior esponja'):L('Winner','Vencedor')}: <b>${esc(st[0][0])}</b></span>`:''}${st.map(([k,v])=>`<span>${esc(k)} <b>${v}</b></span>`).join('')}</div></div>`}).join('')}`}
+
+function howView(){const g=Object.keys(GAMES);const tagF=x=>GAMES[x].m.length===2?L('Both modes','Ambos os modos'):mname(GAMES[x].m[0]);
+ return `<h2 class="h2">${L('How it works','Como funciona')}</h2><div class="st"><p style="margin:0;font-weight:600">${L('One host runs the phone and reads everything out. Pick a mode, the games and topics, then the app deals a random game each round. The phone only gets passed around when a game needs it.','Um anfitrião fica com o telemóvel e lê tudo em voz alta. Escolhe o modo, os jogos e os temas, e a app sorteia um jogo por ronda. O telemóvel só passa de mão em mão quando o jogo precisa.')}</p></div>
+ <h2 class="h2">${L('The games','Os jogos')}</h2><div class="st" style="display:grid;gap:14px">${g.map(x=>`<div class="game"><span class="gi" style="background:${GAMES[x].c};${GAMES[x].c==='var(--a1)'?'color:var(--a1t)':''}">${GAMES[x].i}</span><b>${gname(x)}</b><span>${tx(GAMES[x].d)} <span class="lab" style="font-size:11px">· ${tagF(x)}${GAMES[x].team?' · '+L('Team','Equipa'):''}</span></span></div>`).join('')}</div>
+ <h2 class="h2">${L('Bragging Rights points','Pontos da Glória Eterna')}</h2><div class="st" style="font-weight:600;display:grid;gap:6px">
+ <span>${L('Pub Quiz: right answer +1','Quiz de Bar: resposta certa +1')}</span><span>${L('Ballpark: closest +2','Palpite: mais perto +2')}</span><span>${L('Tick Tick Boom: everyone but the holder +1','Bomba-Relógio: todos menos quem a tinha +1')}</span><span>${L('Two Truths: spot the lie +1, fool everyone +3','Duas Verdades: acertar +1, enganar todos +3')}</span><span>${L('Impostor: caught, crew +1 · escapes, impostor +3','Impostor: apanhado, grupo +1 · escapa, impostor +3')}</span><span>${L('Team games: winners +2 each, draw +1','Jogos de equipa: vencedores +2 cada, empate +1')}</span></div>
+ <p class="note">${L('With fixed teams, points go to the team (once per team per result).','Com equipas fixas, os pontos vão para a equipa (uma vez por equipa em cada resultado).')}</p>`}
+
+/* ---------- live bits: timers, sound ---------- */
+function beep(f,d,v=.15){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type='square';g.gain.value=v;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
+function stopTimer(){clearInterval(timerInt);timerInt=null}
+function paintLive(){const r=S.night.cur;stopTimer();
+ if(r.g==='boom'&&r.step==='tick'){if(!r.endAt||Date.now()>r.endAt){r.step='boom';save();return render()}
+  let lastT=0;timerInt=setInterval(()=>{const left=r.endAt-Date.now(),gap=left<5000?180:left<12000?380:700;if(Date.now()-lastT>gap){lastT=Date.now();beep(880,.05)}if(left<=0){stopTimer();r.step='boom';beep(90,.9,.35);try{navigator.vibrate&&navigator.vibrate([300,80,300])}catch(e){}save();render()}},60)}
+ if(r.g==='nosay'&&r.step==='go'){if(!r.endAt)return;const tick=()=>{const left=Math.max(0,Math.ceil((r.endAt-Date.now())/1000));const el=$('#tm');if(el){el.textContent=left;el.style.color=left<=10?'var(--a1)':''}if(left<=0){stopTimer();beep(220,.6,.3);r.got[r.turn]=r.count;r.step='over';save();render()}};tick();timerInt=setInterval(tick,250)}
+ const dr=$('#dialr');if(dr)dr.addEventListener('input',()=>{r.guess=+dr.value;const nd=document.querySelector('.dial .needle');if(nd)nd.style.left=r.guess+'%'})}
+
+/* ---------- actions ---------- */
+function act(a,v,el){const s=S.setup,n=S.night,r=n&&n.cur;
+ switch(a){
+ case'delp':s.players.splice(+v,1);break;
+ case'mode':s.mode=v;if(v==='bu'&&s.len.t==='points')s.len.t='endless';break;
+ case'scoring':if(v==='teams'&&s.players.length<4)return;s.scoring=v;break;
+ case'ui':S.ui=S.ui||{};S.ui[v]=!S.ui[v];break;
+ case'swap':{const i=s.teams[0].includes(v)?0:1;s.teams[i]=s.teams[i].filter(p=>p!==v);s.teams[1-i].push(v);break}
+ case'shuffle':{const p=shuf(s.players),h=Math.ceil(p.length/2);s.teams=[p.slice(0,h),p.slice(h)];break}
+ case'game':{const i=s.games.indexOf(v);i>=0?s.games.splice(i,1):s.games.push(v);break}
+ case'topic':{const i=s.topics.indexOf(v);i>=0?s.topics.splice(i,1):s.topics.push(v);break}
+ case'lent':s.len.t=v;break;
+ case'len':s.len.rounds=Math.max(5,Math.min(50,s.len.rounds+ +v));break;
+ case'lenp':s.len.pts=Math.max(5,Math.min(50,s.len.pts+ +v));break;
+ case'start':startNight();return;
+ case'resume':S.screen='round';tab='play';break;
+ case'endNight':return ask(L('End this night?','Terminar esta noite?'),L('End night','Terminar'),endNight);
+ case'home':S.screen='home';S.ended=null;break;
+ case'closeSet':tab='play';break;
+ case'lang':S.lang=v;break;
+ case'spicy':if(S.spicy){S.spicy=false;S.setup.topics=S.setup.topics.filter(t=>!TOPICS.find(x=>x.id===t).spicy)}else return ask(L('Spicy mode is for adults (18+): edgier topics, confessions and dares. Turn it on?','O modo picante é para adultos (18+): temas mais ousados, confissões e desafios. Ligar?'),L('I\'m 18+','Tenho 18+'),()=>{S.spicy=true;['love','night'].forEach(t=>S.setup.topics.includes(t)||S.setup.topics.push(t));save();render()});break;
+ case'sips':S.sips=+v;break;
+ case'dares':S.dares=!S.dares;break;
+ case'delNight':return ask(L('Delete this night?','Apagar esta noite?'),L('Delete','Apagar'),()=>{H=H.filter(x=>x.id!==v);ls.set('om_hist',H);render()});
+ case'clearAll':return ask(L('Delete all past nights?','Apagar todas as noites?'),L('Delete all','Apagar tudo'),()=>{H=[];ls.set('om_hist',H);render()});
+ case'tog':{const i=r.sel.indexOf(v);i>=0?r.sel.splice(i,1):r.sel.push(v);break}
+ case'one':r.sel=r.sel[0]===v?[]:[v];break;
+ case'dodge':r.dodge=+v;break;
+ case'next':next();return;
+ case'confirm':return confirmRound();
+ case'arm':r.step='tick';r.endAt=Date.now()+20000+rnd(26000);beep(660,.08);break;
+ case'reveal':r.step='a';break;
+ case'impshow':r.shown=true;break;
+ case'impnext':if(r.i<players().length-1){r.i++;r.shown=false}else r.step='vote';break;
+ case'tshow':r.step='show';break;
+ case'thide':r.step='guess';break;
+ case'tlock':r.step='res';break;
+ case'tnext':r.pts[r.turn]=tuneScore(r.guess-r.target);if(r.turn===0){r.turn=1;tuneTurn(r)}else return finishRound([`${tname(0)}: ${r.pts[0]} · ${tname(1)}: ${r.pts[1]}`,...teamResult(r.teams,r.pts[0],r.pts[1])]);break;
+ case'nsgo':r.step='go';r.endAt=Date.now()+60000;r.word=topicPick('nosay',WORDS);beep(660,.08);break;
+ case'nsgot':r.count++;r.word=topicPick('nosay',WORDS);beep(1200,.05,.08);break;
+ case'nsskip':r.word=topicPick('nosay',WORDS);break;
+ case'nsnext':if(r.turn===0){r.turn=1;nosayTurn(r)}else return finishRound([`${tname(0)}: ${r.got[0]} · ${tname(1)}: ${r.got[1]}`,...teamResult(r.teams,r.got[0],r.got[1])]);break;
+ }
+ save();render()}
+
+function confirmRound(){const r=S.night.cur,n=S.night,bu=n.mode==='bu',sel=r.sel.slice(),p=players();
+ switch(r.g){
+ case'wyr':case'ml':case'nh':return finishRound([addSips(sel)]);
+ case'hs':if(r.dodge==null)return;return finishRound([r.dodge?addSips([r.who],r.dodge):L(`${r.who} answered everything. Respect.`,`${r.who} respondeu a tudo. Respeito.`)]);
+ case'boom':if(!sel.length)return;return finishRound([bu?addSips(sel):award(p.filter(x=>x!==sel[0]),1)]);
+ case'tt':{const others=p.filter(x=>x!==r.who);if(bu){if(sel.length===others.length)return finishRound([L(`${r.who} fooled everyone!`,`${r.who} enganou toda a gente!`),addSips(others)]);if(!sel.length)return finishRound([L('Nobody was fooled.','Ninguém foi enganado.'),addSips([r.who])]);return finishRound([addSips(sel)])}
+  if(!sel.length)return finishRound([L(`${r.who} fooled everyone!`,`${r.who} enganou toda a gente!`),award([r.who],3)]);return finishRound([award(sel,1)])}
+ case'imp':{if(!sel.length)return;const out=sel[0]==='__tie'?null:sel[0],caught=out===r.imp,crew=p.filter(x=>x!==r.imp);
+  const l1=`${L('The impostor was','O impostor era')} ${esc(r.imp)} · ${L('the word','a palavra')}: ${esc(tx(r.item.it))}`;
+  if(caught)return finishRound([l1,bu?addSips([r.imp],2):award(crew,1)]);
+  return finishRound([l1,L('The impostor escaped!','O impostor escapou!'),bu?addSips(crew):award([r.imp],3)])}
+ case'quiz':return finishRound([scoreSel(sel,1)]);
+ case'ball':if(!sel.length)return;return finishRound([scoreSel(sel,2)])}}
+function scoreSel(sel,pts){const n=S.night;if(n.scoring==='teams'){if(!sel.length)return L('No points this time.','Sem pontos desta vez.');sel.forEach(t=>n.scores[t]=(n.scores[t]||0)+pts);return sel.map(t=>tname(+t[1])).join(' & ')+` +${pts}`}return award(sel,pts)}
+
+function ask(text,yes,fn){$('#modal').innerHTML=`<div class="modal"><div class="st"><h3 style="font-size:20px">${text}</h3><div class="row" style="margin-top:16px;flex-wrap:nowrap"><button class="btn w sm" data-m="no">${L('Cancel','Cancelar')}</button><button class="btn a1 w sm" data-m="yes">${yes}</button></div></div></div>`;modalFn=fn}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.m){$('#modal').innerHTML='';if(d.m==='yes'&&modalFn)modalFn();modalFn=null;return}
+ if(d.tab){tab=d.tab;stopTimer();render();top();return}
+ if(t.id==='cog'){tab=tab==='settings'?'play':'settings';stopTimer();render();top();return}
+ if(t.id==='quit'){stopTimer();S.screen='home';save();render();top();return}
+ if(d.a)act(d.a,d.v,t)});
+document.addEventListener('submit',e=>{e.preventDefault();const i=$('#pname');const v=i.value.trim().replace(/\s+/g,' ');if(!v)return;const s=S.setup;
+ if(s.players.some(p=>p.toLowerCase()===v.toLowerCase())){i.value='';i.placeholder=L('Already in','Já existe');return}
+ if(s.players.length>=12){i.placeholder=L('Max 12 players','Máximo 12');return}
+ s.players.push(v);save();render();setTimeout(()=>$('#pname')?.focus(),0)});
+
+function start(data){S=Object.assign(fresh(),data&&data.v?data:ls.get('om_state',null)||{});
+ if(S.night&&S.screen==='round')S.screen='home';
+ render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
