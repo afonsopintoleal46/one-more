@@ -476,6 +476,7 @@ function tuneScore(d){d=Math.abs(d);return d<=4?4:d<=10?3:d<=17?2:0}
 /* ---------- views ---------- */
 function render(){
  document.documentElement.classList.toggle('spicy',!!S.spicy);
+ {const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.spicy?'#ffc4d3':'#ffe14d'}
  document.documentElement.lang=S.lang==='pt'?'pt-PT':'en';
  const inRound=S.screen==='round'&&S.night&&tab==='play';
  $('#quit').hidden=!inRound;$('.bar').classList.toggle('inround',inRound);$('#quit').querySelector('span').textContent=L('Quit','Sair');
